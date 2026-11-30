@@ -40,10 +40,22 @@ export type TypewriterTextProps = {
  * 只负责文字动画，不处理页面布局、路由或业务逻辑。
  */
 export default function TypewriterText({
+  // 按顺序输入的文字数组；首页当前只传入一段文字。
   strings,
+
+  // 打字机光标字符；默认使用实心矩形 ▌。
   cursor = "▌",
+
+  /*
+   * 删除字符时的等待毫秒数，数值越小删除越快。
+   * 只有传入多段文字时才会用到；首页单段文字不会触发删除。
+   */
   deleteSpeed = 30,
+
+  // 每个字符的输入间隔，120 表示每个字符约等待 120 毫秒。
   delay = 120,
+
+  // 外层 div 使用的 CSS Module 类名，用来控制布局和换行。
   className,
 }: TypewriterTextProps) {
   return (
