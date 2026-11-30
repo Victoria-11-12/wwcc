@@ -1,0 +1,285 @@
+/* 登录表单的整体纵向布局。 */
+.form {
+  /* 使用 flex 布局，让表单项按垂直方向排列。 */
+  display: flex;
+
+  /* 表单项从上到下依次排列。 */
+  flex-direction: column;
+
+  /* 相邻表单项之间保留 20px 间距。 */
+  gap: 20px;
+
+  /* 表单占满认证卡片的可用宽度。 */
+  width: 100%;
+}
+
+/* 单个字段区域，包括标签和输入控件。 */
+.field {
+  /* 使用 flex 布局组织标签和输入框。 */
+  display: flex;
+
+  /* 标签放在输入框上方，因此使用纵向排列。 */
+  flex-direction: column;
+
+  /* 标签与输入框之间保留 8px 间距。 */
+  gap: 8px;
+}
+
+/* 字段标题文字。 */
+.label {
+  /* 使用深灰色，保证在白底上清晰可读。 */
+  color: #374151;
+
+  /* 字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用中等偏粗的字重，让标签与输入内容区分开。 */
+  font-weight: 600;
+
+  /* 设置 1.4 倍行高，避免文字过于拥挤。 */
+  line-height: 1.4;
+}
+
+/* 普通输入框的共用样式。 */
+.input {
+  /* 输入框宽度占满字段区域。 */
+  width: 100%;
+
+  /* 输入框高度设置为 48px，保证足够的点击和输入区域。 */
+  height: 48px;
+
+  /* 左右各保留 14px 内边距，避免文字贴住边框。 */
+  padding: 0 14px;
+
+  /* 输入框使用浅灰色边框。 */
+  border: 1px solid #d1d5db;
+
+  /* 输入框使用 8px 圆角。 */
+  border-radius: 8px;
+
+  /* 输入框背景使用白色。 */
+  background: #fff;
+
+  /* 输入内容使用深灰色文字。 */
+  color: #111827;
+
+  /* 输入文字字号设置为 16px，避免移动端自动放大页面。 */
+  font-size: 16px;
+
+  /* 去掉浏览器默认的聚焦轮廓，后面统一设置焦点样式。 */
+  outline: none;
+
+  /* 边框颜色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 输入框获得焦点时的状态。 */
+.input:focus {
+  /* 聚焦时边框变成蓝色。 */
+  border-color: #2563eb;
+
+  /* 聚焦时显示浅蓝色外发光，提示当前输入位置。 */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 输入框占位文字样式。 */
+.input::placeholder {
+  /* 占位文字使用浅灰色。 */
+  color: #9ca3af;
+}
+
+/* 密码输入框和可见性按钮的横向容器。 */
+.passwordRow {
+  /* 让父元素成为按钮绝对定位的参照物。 */
+  position: relative;
+
+  /* 使用 flex 布局容纳密码输入框。 */
+  display: flex;
+
+  /* 输入框和按钮在垂直方向对齐。 */
+  align-items: center;
+
+  /* 容器占满字段可用宽度。 */
+  width: 100%;
+}
+
+/* 密码输入框需要为右侧按钮预留空间。 */
+.passwordRow .input {
+  /* 右侧增加 48px 内边距，避免密码文字被按钮遮挡。 */
+  padding-right: 48px;
+}
+
+/* 密码显示和隐藏按钮。 */
+.visibilityButton {
+  /* 使用绝对定位把按钮放到输入框右侧。 */
+  position: absolute;
+
+  /* 距离输入框右侧 12px。 */
+  right: 12px;
+
+  /* 按钮顶部先定位到输入框垂直中心。 */
+  top: 50%;
+
+  /* 向上移动自身高度的一半，实现精确垂直居中。 */
+  transform: translateY(-50%);
+
+  /* 按钮宽度设置为 28px。 */
+  width: 28px;
+
+  /* 按钮高度设置为 28px。 */
+  height: 28px;
+
+  /* 使用 flex 布局排列图标。 */
+  display: flex;
+
+  /* 让图标在按钮内部垂直居中。 */
+  align-items: center;
+
+  /* 让图标在按钮内部水平居中。 */
+  justify-content: center;
+
+  /* 移除按钮默认边框。 */
+  border: none;
+
+  /* 按钮背景保持透明，不遮挡输入框。 */
+  background: transparent;
+
+  /* 图标使用中等深度的灰色。 */
+  color: #6b7280;
+
+  /* 鼠标移动到图标上时显示手型指针。 */
+  cursor: pointer;
+
+  /* 点击区域增加 4px 圆角，方便显示键盘焦点框。 */
+  border-radius: 4px;
+}
+
+/* 键盘聚焦密码按钮时显示焦点框。 */
+.visibilityButton:focus-visible {
+  /* 使用 2px 蓝色轮廓标识当前焦点。 */
+  outline: 2px solid #2563eb;
+
+  /* 焦点框与按钮之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* “忘记密码”所在行。 */
+.metaRow {
+  /* 使用 flex 布局组织该行内容。 */
+  display: flex;
+
+  /* 把内容推到右侧，使其与验证码区域右边缘对齐。 */
+  justify-content: flex-end;
+
+  /* “忘记密码”上方减少间距，形成紧凑辅助操作区。 */
+  margin-top: -8px;
+}
+
+/* “忘记密码”视觉占位文字。 */
+.forgotPassword {
+  /* 使用蓝色，与页面主操作色保持一致。 */
+  color: #2563eb;
+
+  /* 字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用中等字重，使其清晰但不抢主按钮焦点。 */
+  font-weight: 500;
+
+  /* 当前尚未接入找回密码流程，因此使用默认鼠标指针。 */
+  cursor: default;
+}
+
+/* 错误信息和状态提示的固定容器。 */
+.messageArea {
+  /* 保留至少 24px 高度，避免提示出现时挤压表单布局。 */
+  min-height: 24px;
+
+  /* 使用 flex 布局排列提示内容。 */
+  display: flex;
+
+  /* 提示文字在垂直方向居中。 */
+  align-items: center;
+}
+
+/* 表单校验错误文字。 */
+.error {
+  /* 使用红色提示错误状态。 */
+  color: #dc2626;
+
+  /* 字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用 1.5 倍行高，保证错误信息可读。 */
+  line-height: 1.5;
+}
+
+/* 非错误的普通状态提示。 */
+.status {
+  /* 使用蓝色表示信息提示，而不是错误。 */
+  color: #2563eb;
+
+  /* 字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用 1.5 倍行高，方便多行提示阅读。 */
+  line-height: 1.5;
+}
+
+/* 登录主按钮。 */
+.submitButton {
+  /* 按钮宽度占满表单区域。 */
+  width: 100%;
+
+  /* 按钮高度设置为 48px，保证明显的点击区域。 */
+  height: 48px;
+
+  /* 移除浏览器默认边框。 */
+  border: none;
+
+  /* 使用 8px 圆角与输入框保持一致。 */
+  border-radius: 8px;
+
+  /* 按钮背景使用蓝色主色。 */
+  background: #2563eb;
+
+  /* 按钮文字使用白色。 */
+  color: #fff;
+
+  /* 按钮文字字号设置为 16px。 */
+  font-size: 16px;
+
+  /* 使用 600 字重增强按钮文字。 */
+  font-weight: 600;
+
+  /* 鼠标移动到按钮上时显示手型指针。 */
+  cursor: pointer;
+
+  /* 背景色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 鼠标悬停在登录按钮上时加深背景色。 */
+.submitButton:hover {
+  /* 使用更深的蓝色反馈悬停状态。 */
+  background: #1d4ed8;
+}
+
+/* 键盘聚焦登录按钮时显示焦点样式。 */
+.submitButton:focus-visible {
+  /* 使用 3px 深蓝色轮廓提示当前焦点。 */
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+
+  /* 焦点框与按钮之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* 鼠标按下登录按钮时显示轻微下压效果。 */
+.submitButton:active {
+  /* 按钮向下移动 1px，提供按压反馈。 */
+  transform: translateY(1px);
+}

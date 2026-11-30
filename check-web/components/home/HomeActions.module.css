@@ -1,0 +1,107 @@
+/* 两个按钮组成的外层容器。 */
+.actions {
+  /* 使用 flex 布局，让两个按钮按水平方向排成一行。 */
+  display: flex;
+
+  /* 两个按钮在容器中整体水平居中。 */
+  justify-content: center;
+
+  /* 两个按钮在垂直方向上互相对齐。 */
+  align-items: center;
+
+  /* 两个按钮之间保留 24px 间距。 */
+  gap: 24px;
+}
+
+/* “前往查重”和“现有报告”共用的按钮外观。 */
+.action {
+  /*
+   * inline-flex 让元素按行内元素排列，同时保留 flex 的内部布局能力；
+   * 这样按钮可以稳定设置宽高，并让内部文字居中。
+   */
+  display: inline-flex;
+
+  /* 按钮内部文字在垂直方向居中。 */
+  align-items: center;
+
+  /* 按钮内部文字在水平方向居中。 */
+  justify-content: center;
+
+  /* 按钮宽度为 252px，与设计稿比例一致。 */
+  width: 252px;
+
+  /* 按钮高度为 92px，形成较大的胶囊形点击区域。 */
+  height: 92px;
+
+  /* 圆角设置为 999px，使按钮两端形成完整的半圆。 */
+  border-radius: 999px;
+
+  /* 按钮背景为纯黑色。 */
+  background: #000;
+
+  /* 按钮文字为白色。 */
+  color: #fff;
+
+  /* 优先使用适合中文显示的字体，避免文字间距失控。 */
+  font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+  /* 按钮文字大小为 30px。 */
+  font-size: 30px;
+
+  /* 使用粗体字，使按钮文字更醒目。 */
+  font-weight: 700;
+
+  /* 去掉 a 标签默认的下划线。 */
+  text-decoration: none;
+
+  /*
+   * 当按钮位置或阴影改变时，用 0.2 秒平滑过渡，
+   * 避免悬停效果突然跳变。
+   */
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 只有真正可点击的“前往查重”按钮显示悬停效果。 */
+.primary:hover {
+  /* 鼠标悬停时向上移动 2px，形成轻微浮起效果。 */
+  transform: translateY(-2px);
+
+  /* 悬停时增加下方阴影，增强按钮与背景的层次感。 */
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* 使用 Tab 键聚焦按钮时显示焦点框，方便键盘用户识别当前位置。 */
+.primary:focus-visible {
+  /* 使用 3px 蓝色实线作为焦点框。 */
+  outline: 3px solid #2563eb;
+
+  /* 焦点框与按钮边缘保留 4px 间隔。 */
+  outline-offset: 4px;
+}
+
+/* “现有报告”尚未实现功能，因此不显示可点击的手型指针。 */
+.secondary {
+  /* 保持普通鼠标指针，避免让用户误以为可以点击。 */
+  cursor: default;
+}
+
+/* 屏幕宽度不超过 640px 时应用移动端尺寸。 */
+@media (max-width: 640px) {
+  .actions {
+    /* 缩小两个按钮之间的间距，给窄屏留出更多空间。 */
+    gap: 14px;
+  }
+
+  .action {
+    /* 按钮宽度最多占屏幕的 42%，同时不超过 252px。 */
+    width: min(42vw, 252px);
+
+    /* 移动端降低按钮高度，避免占用过多垂直空间。 */
+    height: 72px;
+
+    /* 移动端字号随屏幕宽度缩放，最小 20px，最大 30px。 */
+    font-size: clamp(20px, 4vw, 30px);
+  }
+}

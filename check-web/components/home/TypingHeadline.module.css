@@ -1,0 +1,100 @@
+/* 首页标题的整体排版。 */
+.headline {
+  /* 清除浏览器给标题元素设置的默认外边距。 */
+  margin: 0;
+
+  /* 标题文字使用纯黑色。 */
+  color: #000;
+
+  /*
+   * 优先使用较粗的中文字体。
+   * 前面的字体不存在时，浏览器会自动使用后面的备选字体。
+   */
+  font-family: "Arial Black", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+  /*
+   * 标题字号随屏幕宽度变化：
+   * 最小 56px，理想值为视口宽度的 7.5%，最大 108px。
+   */
+  font-size: clamp(56px, 7.5vw, 108px);
+
+  /* 使用 900 字重，让标题呈现非常粗的视觉效果。 */
+  font-weight: 900;
+
+  /* 行高是字号的 1.15 倍，控制两行标题之间的垂直距离。 */
+  line-height: 1.15;
+
+  /* 轻微收紧字间距，让大标题看起来更紧凑。 */
+  letter-spacing: -0.04em;
+
+  /* 两行标题在容器中水平居中。 */
+  text-align: center;
+}
+
+/* 打字机组件的外层容器。 */
+.typewriter {
+  /* 使用块级布局，让标题稳定占据整行宽度。 */
+  display: block;
+
+  /*
+   * pre-line 会保留字符串中的换行符，
+   * 因此 “我没有抄\n只是在致敬” 会稳定显示成两行。
+   */
+  white-space: pre-line;
+}
+
+/* typewriter-effect 自动生成的光标元素。 */
+.typewriter :global(.Typewriter__cursor) {
+  /*
+   * inline-block 允许给光标设置外边距，
+   * 同时让它继续跟随在最后一个字符后面。
+   */
+  display: inline-block;
+
+  /* 光标和最后一个文字之间保留少量距离。 */
+  margin-left: 0.06em;
+
+  /* 使用 cursorBlink 动画让光标持续闪烁，0.9 秒完成一次循环。 */
+  animation: cursorBlink 0.9s step-end infinite;
+}
+
+/* 减少动态效果时使用的静态标题。 */
+.staticText {
+  /* 使用块级布局显示两行完整标题。 */
+  display: block;
+
+  /* 保留标题字符串中可能存在的换行。 */
+  white-space: pre-line;
+}
+
+/* 减少动态效果时的静态光标。 */
+.staticCursor {
+  /* 让光标可以设置外边距，并保持在文字末尾。 */
+  display: inline-block;
+
+  /* 静态光标与文字之间保留少量距离。 */
+  margin-left: 0.06em;
+}
+
+/* 当系统启用“减少动态效果”时，关闭光标闪烁。 */
+@media (prefers-reduced-motion: reduce) {
+  .typewriter :global(.Typewriter__cursor),
+  .staticCursor {
+    animation: none;
+  }
+}
+
+/* 定义光标闪烁的关键帧。 */
+@keyframes cursorBlink {
+  /* 动画前半段保持光标可见。 */
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  /* 动画后半段让光标完全透明，形成闪烁效果。 */
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
