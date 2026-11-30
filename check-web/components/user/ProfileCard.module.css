@@ -1,0 +1,179 @@
+/* 个人信息卡片的最外层容器。 */
+.card {
+  /* 卡片宽度占满父容器，但最大宽度不超过 780px。 */
+  width: min(100%, 780px);
+
+  /* 卡片顶部和底部使用 28px 内边距。 */
+  padding-top: 28px;
+  padding-bottom: 28px;
+
+  /* 卡片左右使用 40px 内边距，让内容与边缘保持距离。 */
+  padding-right: 40px;
+  padding-left: 40px;
+
+  /* 卡片背景使用白色，与浅蓝色页面背景区分。 */
+  background: #fff;
+
+  /* 使用 20px 圆角，形成柔和的大卡片外观。 */
+  border-radius: 20px;
+
+  /* 使用浅蓝色细边框，与设计稿保持一致。 */
+  border: 1px solid rgba(37, 99, 235, 0.14);
+
+  /* 添加柔和阴影，让卡片从背景中分离出来。 */
+  box-shadow: 0 16px 44px rgba(37, 99, 235, 0.1);
+}
+
+/* 卡片顶部“个人信息”标题。 */
+.title {
+  /* 清除标题默认外边距。 */
+  margin: 0;
+
+  /* 标题文字使用深色。 */
+  color: #111827;
+
+  /* 标题字号设置为 32px。 */
+  font-size: 32px;
+
+  /* 使用较粗字重突出页面标题。 */
+  font-weight: 700;
+
+  /* 标题在卡片内水平居中。 */
+  text-align: center;
+
+  /* 使用 1.3 倍行高，避免标题上下过于紧凑。 */
+  line-height: 1.3;
+}
+
+/* 头像区域。 */
+.avatarArea {
+  /* 使用 flex 布局处理头像的水平位置。 */
+  display: flex;
+
+  /* 让头像组件在卡片中水平居中。 */
+  justify-content: center;
+
+  /* 头像区域与标题之间保留 14px 距离。 */
+  margin-top: 14px;
+}
+
+/* 用户资料字段区域。 */
+.fieldsArea {
+  /* 资料区域与头像之间保留 24px 距离。 */
+  margin-top: 24px;
+
+  /* 资料区域占满卡片可用宽度。 */
+  width: 100%;
+}
+
+/* 错误提示区域。 */
+.messageArea {
+  /* 至少保留 24px 高度，避免错误提示出现时推动按钮跳动。 */
+  min-height: 24px;
+
+  /* 使用 flex 布局排列错误文字。 */
+  display: flex;
+
+  /* 错误文字在垂直方向居中。 */
+  align-items: center;
+
+  /* 错误区域与资料字段之间保留 4px 距离。 */
+  margin-top: 4px;
+}
+
+/* 用户名错误提示文字。 */
+.error {
+  /* 使用红色表示错误状态。 */
+  color: #dc2626;
+
+  /* 错误文字字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用 1.5 倍行高，保证错误信息可读。 */
+  line-height: 1.5;
+}
+
+/* 修改或保存主按钮。 */
+.submitButton {
+  /* 按钮宽度占满卡片内容区域。 */
+  width: 100%;
+
+  /* 按钮高度设置为 56px，形成明显的大按钮。 */
+  height: 56px;
+
+  /* 移除浏览器默认边框。 */
+  border: none;
+
+  /* 使用 8px 圆角与页面其他控件保持一致。 */
+  border-radius: 8px;
+
+  /* 按钮背景使用蓝色主色。 */
+  background: #2563eb;
+
+  /* 按钮文字使用白色。 */
+  color: #fff;
+
+  /* 按钮文字字号设置为 22px。 */
+  font-size: 22px;
+
+  /* 使用 600 字重强化按钮文字。 */
+  font-weight: 600;
+
+  /* 鼠标移动到按钮上时显示手型指针。 */
+  cursor: pointer;
+
+  /* 背景色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 鼠标悬停在主按钮上时加深背景色。 */
+.submitButton:hover {
+  /* 使用更深的蓝色反馈悬停状态。 */
+  background: #1d4ed8;
+}
+
+/* 使用键盘聚焦主按钮时显示焦点轮廓。 */
+.submitButton:focus-visible {
+  /* 使用 3px 半透明蓝色轮廓标识焦点。 */
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+
+  /* 焦点框与按钮边缘之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* 鼠标按下主按钮时的状态。 */
+.submitButton:active {
+  /* 按钮向下移动 1px，模拟按压效果。 */
+  transform: translateY(1px);
+}
+
+/* 屏幕宽度不超过 640px 时调整卡片布局。 */
+@media (max-width: 640px) {
+  .card {
+    /* 手机端减少左右内边距，避免资料区域过窄。 */
+    padding-right: 20px;
+    padding-left: 20px;
+
+    /* 手机端使用稍小的顶部和底部留白。 */
+    padding-top: 22px;
+    padding-bottom: 22px;
+
+    /* 手机端使用稍小的卡片圆角。 */
+    border-radius: 14px;
+  }
+
+  .title {
+    /* 手机端缩小个人信息标题。 */
+    font-size: 26px;
+  }
+
+  .submitButton {
+    /* 手机端降低按钮高度。 */
+    height: 50px;
+
+    /* 手机端缩小按钮文字。 */
+    font-size: 18px;
+  }
+}

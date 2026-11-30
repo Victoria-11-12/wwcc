@@ -1,0 +1,178 @@
+/* 用户名、邮箱、身份三行内容的外层容器。 */
+.fields {
+  /* 使用 flex 布局让三行资料纵向排列。 */
+  display: flex;
+
+  /* 子元素按照从上到下的方向排列。 */
+  flex-direction: column;
+
+  /* 相邻两行资料之间保留 24px 间距。 */
+  gap: 24px;
+
+  /* 容器占满个人信息卡片的可用宽度。 */
+  width: 100%;
+}
+
+/* 单行资料，由左侧标签和右侧内容组成。 */
+.row {
+  /* 使用 grid 布局创建固定的标签列和可伸缩的内容列。 */
+  display: grid;
+
+  /*
+   * 第一列固定为 112px，用来对齐“用户名”“邮箱”“身份”。
+   * 第二列使用 minmax(0, 1fr)，占满剩余宽度并允许内容收缩。
+   */
+  grid-template-columns: 112px minmax(0, 1fr);
+
+  /* 标签和右侧内容在垂直方向居中对齐。 */
+  align-items: center;
+
+  /* 标签列和内容列之间保留 24px 间距。 */
+  gap: 24px;
+
+  /* 每一行占满资料容器的宽度。 */
+  width: 100%;
+}
+
+/* 左侧字段标签。 */
+.label {
+  /* 使用深灰色文字，保证在白色卡片上清晰可读。 */
+  color: #111827;
+
+  /* 标签字号设置为 20px，与设计稿保持接近。 */
+  font-size: 20px;
+
+  /* 使用较粗字重突出字段名称。 */
+  font-weight: 700;
+
+  /* 设置 1.4 倍行高，避免文字上下拥挤。 */
+  line-height: 1.4;
+
+  /* 标签在固定宽度列中靠右对齐，靠近右侧输入框。 */
+  text-align: right;
+
+  /* 防止较长标签把网格第一列撑宽。 */
+  white-space: nowrap;
+}
+
+/* 用户名和邮箱输入框共用的外观。 */
+.input {
+  /* 输入框占满右侧内容列。 */
+  width: 100%;
+
+  /* 输入框高度设置为 48px。 */
+  height: 48px;
+
+  /* 左右保留 16px 内边距，避免文字紧贴边框。 */
+  padding: 0 16px;
+
+  /* 使用浅灰色细边框。 */
+  border: 1px solid #d1d5db;
+
+  /* 使用 8px 圆角。 */
+  border-radius: 8px;
+
+  /* 输入框背景使用白色。 */
+  background: #fff;
+
+  /* 输入文字使用深灰色。 */
+  color: #111827;
+
+  /* 字号设置为 17px，方便阅读邮箱和用户名。 */
+  font-size: 17px;
+
+  /* 使用 1.4 倍行高，保证文字垂直位置自然。 */
+  line-height: 1.4;
+
+  /* 移除浏览器默认轮廓，后面统一设置焦点样式。 */
+  outline: none;
+
+  /* 边框颜色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 输入框获得焦点时的样式。 */
+.input:focus {
+  /* 聚焦时把边框改为蓝色，提示当前正在编辑。 */
+  border-color: #2563eb;
+
+  /* 聚焦时增加浅蓝色外发光。 */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 邮箱和未进入编辑状态的用户名输入框。 */
+.input:read-only {
+  /* 只读状态仍然使用白色背景，保持设计稿中的输入框外观。 */
+  background: #fff;
+
+  /* 只读状态使用默认鼠标指针，避免用户误以为可以编辑。 */
+  cursor: default;
+}
+
+/* 右侧身份标签。 */
+.roleBadge {
+  /* 使用 inline-flex 让标签宽度由内容决定，而不是占满整列。 */
+  display: inline-flex;
+
+  /* 标签内部内容在垂直方向居中。 */
+  align-items: center;
+
+  /* 标签内部内容在水平方向居中。 */
+  justify-content: center;
+
+  /* 标签宽度根据文字内容自动确定。 */
+  width: fit-content;
+
+  /* 标签高度设置为 38px。 */
+  height: 38px;
+
+  /* 左右保留 16px 内边距。 */
+  padding: 0 16px;
+
+  /* 标签背景使用浅蓝色。 */
+  background: #eaf2ff;
+
+  /* 标签文字使用蓝色主色。 */
+  color: #2563eb;
+
+  /* 标签使用 6px 圆角。 */
+  border-radius: 6px;
+
+  /* 标签字号设置为 15px。 */
+  font-size: 15px;
+
+  /* 使用较粗字重让身份信息更醒目。 */
+  font-weight: 700;
+
+  /* 禁止用户选中身份文字，保持标签视觉特征。 */
+  user-select: none;
+}
+
+/* 屏幕宽度不超过 640px 时切换为上下布局。 */
+@media (max-width: 640px) {
+  .row {
+    /* 手机端改为单列布局，标签显示在内容上方。 */
+    grid-template-columns: 1fr;
+
+    /* 手机端缩小标签和内容之间的间距。 */
+    gap: 8px;
+  }
+
+  .label {
+    /* 手机端标签恢复左对齐。 */
+    text-align: left;
+
+    /* 手机端标签字号稍微缩小。 */
+    font-size: 16px;
+  }
+
+  .input {
+    /* 手机端输入框高度稍微缩小。 */
+    height: 44px;
+
+    /* 手机端输入文字字号稍微缩小。 */
+    font-size: 15px;
+  }
+}
