@@ -1,0 +1,258 @@
+/* 注册表单的整体纵向布局。 */
+.form {
+  /* 使用 flex 布局，让所有表单项按垂直方向排列。 */
+  display: flex;
+
+  /* 子元素从上到下依次排列。 */
+  flex-direction: column;
+
+  /* 相邻表单项之间保留 20px 间距。 */
+  gap: 20px;
+
+  /* 表单占满认证卡片的可用宽度。 */
+  width: 100%;
+}
+
+/* 单个字段区域，包括标签和输入控件。 */
+.field {
+  /* 使用 flex 布局组织标签和输入框。 */
+  display: flex;
+
+  /* 标签位于输入框上方，因此纵向排列。 */
+  flex-direction: column;
+
+  /* 标签和输入框之间保留 8px 间距。 */
+  gap: 8px;
+}
+
+/* 字段标题文字。 */
+.label {
+  /* 使用深灰色，保证在白色背景上清晰可读。 */
+  color: #374151;
+
+  /* 字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用较粗字重，让标签和输入内容形成层次。 */
+  font-weight: 600;
+
+  /* 设置 1.4 倍行高，避免文字上下过于拥挤。 */
+  line-height: 1.4;
+}
+
+/* 输入框共用的基础样式。 */
+.input {
+  /* 输入框宽度占满字段区域。 */
+  width: 100%;
+
+  /* 输入框高度设置为 48px，保证足够的输入点击区域。 */
+  height: 48px;
+
+  /* 左右各保留 14px 内边距，防止文字贴边。 */
+  padding: 0 14px;
+
+  /* 使用浅灰色边框。 */
+  border: 1px solid #d1d5db;
+
+  /* 使用 8px 圆角，与页面其他控件保持一致。 */
+  border-radius: 8px;
+
+  /* 输入框背景使用白色。 */
+  background: #fff;
+
+  /* 输入文字使用深灰色。 */
+  color: #111827;
+
+  /* 字号设置为 16px，避免移动端浏览器自动放大页面。 */
+  font-size: 16px;
+
+  /* 移除浏览器默认的聚焦轮廓，后面统一定义焦点样式。 */
+  outline: none;
+
+  /* 边框颜色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 输入框获得焦点时的状态。 */
+.input:focus {
+  /* 聚焦时把边框颜色改成蓝色。 */
+  border-color: #2563eb;
+
+  /* 聚焦时增加浅蓝色外发光，明确当前输入位置。 */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 输入框占位文字样式。 */
+.input::placeholder {
+  /* 占位文字使用浅灰色。 */
+  color: #9ca3af;
+}
+
+/* 密码输入框和显示按钮的横向容器。 */
+.passwordRow {
+  /* 将容器设为相对定位，作为右侧按钮绝对定位的参照物。 */
+  position: relative;
+
+  /* 使用 flex 布局容纳密码输入框。 */
+  display: flex;
+
+  /* 输入框在容器中垂直居中。 */
+  align-items: center;
+
+  /* 容器占满字段可用宽度。 */
+  width: 100%;
+}
+
+/* 密码输入框需要给右侧显示按钮留出空间。 */
+.passwordRow .input {
+  /* 右侧增加 48px 内边距，避免文字被眼睛图标遮挡。 */
+  padding-right: 48px;
+}
+
+/* 密码显示与隐藏按钮。 */
+.visibilityButton {
+  /* 使用绝对定位把按钮放到密码框右侧。 */
+  position: absolute;
+
+  /* 按钮距离输入框右侧 12px。 */
+  right: 12px;
+
+  /* 先定位到父容器高度的 50% 位置。 */
+  top: 50%;
+
+  /* 向上移动按钮自身高度的一半，实现垂直居中。 */
+  transform: translateY(-50%);
+
+  /* 按钮宽度设置为 28px。 */
+  width: 28px;
+
+  /* 按钮高度设置为 28px。 */
+  height: 28px;
+
+  /* 使用 flex 布局排列内部图标。 */
+  display: flex;
+
+  /* 图标在按钮内部垂直居中。 */
+  align-items: center;
+
+  /* 图标在按钮内部水平居中。 */
+  justify-content: center;
+
+  /* 移除浏览器默认按钮边框。 */
+  border: none;
+
+  /* 按钮背景保持透明，不遮挡输入框内容。 */
+  background: transparent;
+
+  /* 图标颜色使用中等灰色。 */
+  color: #6b7280;
+
+  /* 鼠标移入时显示手型指针，表示这里可以点击。 */
+  cursor: pointer;
+
+  /* 为键盘焦点框设置 4px 圆角。 */
+  border-radius: 4px;
+}
+
+/* 键盘聚焦密码显示按钮时的状态。 */
+.visibilityButton:focus-visible {
+  /* 使用 2px 蓝色轮廓明确当前焦点。 */
+  outline: 2px solid #2563eb;
+
+  /* 焦点框与按钮之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* 错误信息和普通状态提示的固定区域。 */
+.messageArea {
+  /* 至少保留 24px 高度，避免提示出现时挤压整个表单。 */
+  min-height: 24px;
+
+  /* 使用 flex 布局排列提示内容。 */
+  display: flex;
+
+  /* 提示内容在垂直方向上居中。 */
+  align-items: center;
+}
+
+/* 表单校验错误文字。 */
+.error {
+  /* 使用红色表示错误状态。 */
+  color: #dc2626;
+
+  /* 错误文字字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用 1.5 倍行高，保证错误内容易于阅读。 */
+  line-height: 1.5;
+}
+
+/* 非错误的普通状态提示。 */
+.status {
+  /* 使用蓝色表示普通提示，而不是错误。 */
+  color: #2563eb;
+
+  /* 提示文字字号设置为 14px。 */
+  font-size: 14px;
+
+  /* 使用 1.5 倍行高，方便多行提示阅读。 */
+  line-height: 1.5;
+}
+
+/* 注册主按钮。 */
+.submitButton {
+  /* 按钮宽度占满表单区域。 */
+  width: 100%;
+
+  /* 按钮高度设置为 48px，保证清晰的点击区域。 */
+  height: 48px;
+
+  /* 移除浏览器默认边框。 */
+  border: none;
+
+  /* 使用 8px 圆角，与输入框风格保持一致。 */
+  border-radius: 8px;
+
+  /* 按钮背景使用蓝色主色。 */
+  background: #2563eb;
+
+  /* 按钮文字使用白色。 */
+  color: #fff;
+
+  /* 按钮文字大小设置为 16px。 */
+  font-size: 16px;
+
+  /* 使用 600 字重增强按钮文字。 */
+  font-weight: 600;
+
+  /* 鼠标放在按钮上时显示手型指针。 */
+  cursor: pointer;
+
+  /* 背景色和阴影变化使用 0.2 秒过渡。 */
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 鼠标悬停在注册按钮上时加深背景色。 */
+.submitButton:hover {
+  /* 使用更深的蓝色提供悬停反馈。 */
+  background: #1d4ed8;
+}
+
+/* 键盘聚焦注册按钮时的状态。 */
+.submitButton:focus-visible {
+  /* 使用 3px 半透明蓝色轮廓表示当前焦点。 */
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+
+  /* 焦点框与按钮之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* 鼠标按下注册按钮时的状态。 */
+.submitButton:active {
+  /* 按钮向下移动 1px，模拟被按下的触感。 */
+  transform: translateY(1px);
+}
