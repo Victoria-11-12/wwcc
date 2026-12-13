@@ -1,16 +1,11 @@
 import Link from "next/link";
 import styles from "./HomeActions.module.css";
 
-/**
- * 首页底部操作按钮组。
- *
- * “前往查重”使用 Next.js Link，点击后进入 /check。
- * “现有报告”目前只是视觉占位，没有点击行为。
- */
+/* 首页底部操作按钮组。 */
 export default function HomeActions() {
   return (
     <div className={styles.actions}>
-      {/* Link 会渲染为 a 标签，并支持客户端路由跳转。 */}
+      {/* 前往查重 */}
       <Link href="/check" className={`${styles.action} ${styles.primary}`}>
         前往查重
       </Link>

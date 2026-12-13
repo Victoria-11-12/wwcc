@@ -14,8 +14,6 @@ function isValidEmail(value: string) {
  * 登录表单组件。
  *
  * 负责邮箱、密码和验证码输入，处理密码可见性以及基础表单校验。
- * 当前项目尚未接入真实后端认证接口，因此有效提交后只显示提示信息，
- * 不会伪造登录成功状态，也不会错误跳转到 /check。
  */
 export default function LoginForm() {
   // 保存用户输入的邮箱地址。
@@ -67,8 +65,6 @@ export default function LoginForm() {
      * TODO: 在这里调用真实登录接口。
      * 认证成功后应保存登录态并执行 router.push("/check")；
      * 认证失败时应保留当前输入并显示后端返回的错误。
-     *
-     * 当前没有后端认证接口，因此不伪造登录成功。
      */
     setStatus("登录功能尚未接入后端接口，当前仅完成页面交互。");
   };

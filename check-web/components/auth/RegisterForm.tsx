@@ -10,13 +10,7 @@ function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-/**
- * 注册表单组件。
- *
- * 负责邮箱、密码、确认密码和验证码输入，处理密码可见性以及表单校验。
- * 当前后端注册接口尚未接入，因此有效提交后只显示提示信息，
- * 不会伪造注册成功，也不会自动切换到登录视图。
- */
+/* 注册表单组件。 */
 export default function RegisterForm() {
   // 保存用户输入的注册邮箱。
   const [email, setEmail] = useState("");
@@ -85,8 +79,6 @@ export default function RegisterForm() {
      * TODO: 在这里调用真实注册接口。
      * 注册成功后应通知 AuthPanel 切换回登录视图；
      * 注册失败时应保留当前输入并显示后端返回的错误。
-     *
-     * 当前没有后端注册接口，因此不伪造注册成功。
      */
     setStatus("注册功能尚未接入后端接口，当前仅完成页面交互。");
   };

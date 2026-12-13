@@ -1,12 +1,7 @@
 import { UserRound } from "lucide-react";
 import styles from "./ProfileAvatar.module.css";
 
-/**
- * 个人信息页面中的默认头像区域。
- *
- * 当前没有真实头像上传功能，因此统一显示默认用户图标。
- * “编辑头像”只还原设计稿外观，不作为可点击按钮使用。
- */
+/* 个人信息页面中的默认头像区域。 */
 export default function ProfileAvatar() {
   return (
     <div className={styles.container}>

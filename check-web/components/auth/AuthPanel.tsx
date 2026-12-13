@@ -8,12 +8,7 @@ import styles from "./AuthPanel.module.css";
 /** 当前认证视图只允许登录或注册两种状态。 */
 type AuthMode = "login" | "register";
 
-/**
- * 登录注册切换面板。
- *
- * 负责保存当前显示的是登录表单还是注册表单。
- * 具体字段、校验和提交逻辑分别由 LoginForm 与 RegisterForm 管理。
- */
+/* 登录注册切换面板。 */
 export default function AuthPanel() {
   // 默认进入登录视图，符合设计稿首次打开页面的状态。
   const [mode, setMode] = useState<AuthMode>("login");

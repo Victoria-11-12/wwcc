@@ -15,9 +15,6 @@ type CaptchaPlaceholderProps = {
 /**
  * 登录和注册页面共用的验证码视觉占位组件。
  *
- * 当前只展示输入框、固定数字和刷新图标，不生成真实验证码，
- * 也不参与登录或注册的真实校验。
- *
  * TODO: 后续接入验证码验证库，替换固定数字、刷新动作和提交校验。
  */
 export default function CaptchaPlaceholder({

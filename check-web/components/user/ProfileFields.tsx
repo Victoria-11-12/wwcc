@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import styles from "./ProfileFields.module.css";
 
-/** ProfileFields 组件接收的属性。 */
+/* ProfileFields 组件接收的属性。 */
 export type ProfileFieldsProps = {
   /** 当前已经保存的用户名。 */
   username: string;
@@ -25,12 +25,7 @@ export type ProfileFieldsProps = {
   usernameInputRef: RefObject<HTMLInputElement | null>;
 };
 
-/**
- * 个人信息表单字段。
- *
- * 用户名在编辑状态下可以修改；邮箱始终只读；
- * 身份使用标签展示，不提供切换功能。
- */
+/** 个人信息表单字段。 */
 export default function ProfileFields({
   // 当前已经保存、用于展示的用户名。
   username,
@@ -61,29 +56,17 @@ export default function ProfileFields({
         <span className={styles.label}>用户名</span>
 
         <input
-          /*
-           * 绑定父组件传入的 ref。
-           * 进入编辑状态后可以调用 focus() 让输入框获得焦点。
-           */
+          /* 进入编辑状态后用于让用户名输入框获得焦点。 */
           ref={usernameInputRef}
-          /* 应用统一的资料输入框样式。 */
+          /* 应用用户名输入框样式。 */
           className={styles.input}
           /* 用户名使用普通文本输入类型。 */
           type="text"
-          /*
-           * 非编辑状态展示已保存的用户名；
-           * 编辑状态展示正在修改的草稿。
-           */
+          /* 非编辑状态展示已保存值，编辑状态展示草稿值。 */
           value={isEditing ? draftUsername : username}
-          /*
-           * 非编辑状态下禁止修改。
-           * 只有点击“修改”进入编辑状态后才可以输入。
-           */
+          /* 非编辑状态下禁止修改。 */
           readOnly={!isEditing}
-          /*
-           * 用户输入时更新父组件中的草稿值。
-           * 非编辑状态下不会触发实际修改。
-           */
+          /* 输入变化时更新父组件中的用户名草稿。 */
           onChange={(event) => {
             if (isEditing) {
               onUsernameChange(event.target.value);
@@ -91,8 +74,6 @@ export default function ProfileFields({
           }}
           /* 浏览器自动填充时识别为用户名字段。 */
           autoComplete="username"
-          /* 为屏幕阅读器提供明确的字段名称。 */
-          aria-label="用户名"
         />
       </div>
 
@@ -101,25 +82,8 @@ export default function ProfileFields({
         {/* 左侧字段标题。 */}
         <span className={styles.label}>邮箱</span>
 
-        <input
-          /* 邮箱输入框与用户名输入框使用相同外观。 */
-          className={styles.input}
-          /* 使用邮箱输入类型。 */
-          type="email"
-          /* 展示当前用户资料中的邮箱地址。 */
-          value={email}
-          /*
-           * 邮箱始终只读。
-           * 即使用户进入编辑状态，也只能修改用户名。
-           */
-          readOnly
-          /* 向辅助技术明确说明该字段不可编辑。 */
-          aria-readonly="true"
-          /* 浏览器自动填充时识别为邮箱字段。 */
-          autoComplete="email"
-          /* 为屏幕阅读器提供明确的字段名称。 */
-          aria-label="邮箱"
-        />
+        {/* 邮箱是账号信息，不能修改，因此直接展示文本。 */}
+        <span className={styles.emailText}>{email}</span>
       </div>
 
       {/* 身份资料行。 */}
@@ -127,7 +91,7 @@ export default function ProfileFields({
         {/* 左侧字段标题。 */}
         <span className={styles.label}>身份</span>
 
-        {/* 使用浅蓝色标签展示身份，当前不提供切换能力。 */}
+        {/* 使用浅蓝色标签展示身份。 */}
         <span className={styles.roleBadge}>{roleLabel}</span>
       </div>
     </div>

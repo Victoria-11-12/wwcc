@@ -37,7 +37,7 @@ const FALLBACK_PROFILE: UserProfile = {
  * 个人信息卡片。
  *
  * 负责保存已确认的用户资料、编辑草稿和编辑状态，
- * 并组合头像与资料字段。邮箱和身份始终不可修改。
+ * 并组合头像与资料字段。
  */
 export default function ProfileCard({
   initialProfile = FALLBACK_PROFILE,

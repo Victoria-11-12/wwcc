@@ -6,7 +6,6 @@ import styles from "./HomeHero.module.css";
  * 首页核心内容容器。
  *
  * 负责组合主标题和底部按钮，但不处理文字动画和按钮点击逻辑。
- * 两个子组件分别维护自己的职责，页面结构更清晰。
  */
 export default function HomeHero() {
   return (
