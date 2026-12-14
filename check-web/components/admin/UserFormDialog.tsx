@@ -6,27 +6,42 @@ import { ROLES, type UserRole } from "@/components/admin/user-data";
 import { useDialogFocus } from "@/components/admin/useDialogFocus";
 import styles from "./UserFormDialog.module.css";
 
+/** 基础邮箱格式校验正则（非空白字符@非空白字符.非空白字符）。 */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** 需要做文本校验的表单字段名。 */
 type TextField = "name" | "email" | "password";
 
+/** 各文本字段的校验报错文案映射表。 */
 type FieldErrors = Partial<Record<TextField, string>>;
 
+/** 新增用户表单提交的数据结构。 */
 export interface NewUserInput {
+  /** 用户名（提交时已去除首尾空白）。 */
   name: string;
+  /** 选中的用户角色（默认“用户”）。 */
   role: UserRole;
+  /** 邮箱地址（提交时已去除首尾空白）。 */
   email: string;
+  /** 登录密码（表单必填项）。 */
   password: string;
 }
 
+/** 新增用户弹窗组件参数。 */
 interface UserFormDialogProps {
+  /** 关闭弹窗回调：点击“取消”、点击遮罩或按 Esc 时触发。 */
   onCancel: () => void;
+  /** 校验通过后的提交回调，传入整理后的新用户表单数据。 */
   onSubmit: (input: NewUserInput) => void;
 }
 
 /**
- * 新增用户弹窗：负责表单输入、提交前本地校验（必填 + 邮箱格式）与自定义角色下拉。
- * 校验通过后交给父组件写入列表并关闭弹窗；密码仅参与表单校验，不存入列表数据。
+ * 新增用户表单弹窗组件。
+ *
+ * 功能：提供用户名、自定义角色下拉、邮箱、密码四个字段的输入与提交前本地校验（必填项与邮箱格式），
+ * 校验失败时展示字段错误并聚焦首个报错项，校验通过后调用 onSubmit 并防重复提交。
+ * 参数：见 UserFormDialogProps（onCancel、onSubmit）。
+ * 返回：全屏半透明遮罩与居中表单弹窗 JSX。
  */
 export default function UserFormDialog({
   onCancel,
@@ -51,7 +66,7 @@ export default function UserFormDialog({
   // 提交后加锁，防止连点“确认”或连按 Enter 触发重复新增。
   const submittedRef = useRef(false);
 
-  // 初始聚焦弹窗容器（null）而非首个输入框，保持设计稿打开态；Esc 优先收起角色下拉，再关闭弹窗。
+  // 打开后聚焦弹窗容器（null）而非首个输入框；按 Esc 时优先收起角色下拉，再关闭弹窗。
   useDialogFocus(dialogRef, null, () => {
     if (roleOpen) {
       setRoleOpen(false);
@@ -84,13 +99,20 @@ export default function UserFormDialog({
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [roleOpen]);
 
-  // 字段内容变化时清除该字段已有报错。
+  /**
+   * 更新指定文本字段的值，并清除该字段已有的校验错误。
+   * @param field 字段名（"name" | "email" | "password"）。
+   * @param value 最新的输入值。
+   */
   const updateTextField = (field: TextField, value: string) => {
     setForm((previous) => ({ ...previous, [field]: value }));
     setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
 
-  // 选完角色后把焦点还给触发按钮，保持键盘操作连贯。
+  /**
+   * 选中某个角色选项：写入表单状态、收起下拉层并将焦点归还给角色按钮。
+   * @param role 被选中的角色值。
+   */
   const chooseRole = (role: UserRole) => {
     setForm((previous) => ({ ...previous, role }));
     setRoleOpen(false);
@@ -98,7 +120,11 @@ export default function UserFormDialog({
     roleButtonRef.current?.focus();
   };
 
-  // 自定义角色下拉键盘交互：上下键循环，Enter/Space 展开或确认，Esc 收起，Tab 放行并收起。
+  /**
+   * 处理角色自定义下拉按钮的键盘事件：
+   * 上下键展开并循环切换选项，Enter/Space 展开或确认，Esc 收起，Tab 收起并放行焦点。
+   * @param event 按钮键盘事件对象。
+   */
   const handleRoleKeyDown = (
     event: React.KeyboardEvent<HTMLButtonElement>,
   ) => {
@@ -146,7 +172,11 @@ export default function UserFormDialog({
     }
   };
 
-  // 提交时统一校验所有文本字段，失败则把焦点定位到第一个出错项。
+  /**
+   * 处理表单提交：依次校验用户名、邮箱（必填+格式）、密码；
+   * 校验失败则展示错误并聚焦第一个出错字段，校验通过则加锁并回调 onSubmit。
+   * @param event 表单提交事件对象。
+   */
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -194,6 +224,7 @@ export default function UserFormDialog({
   };
 
   return (
+    /* 页面结构：外层全屏遮罩（.overlay）包裹居中白色弹窗（.dialog） */
     <div
       className={styles.overlay}
       /* 仅点击遮罩本身时关闭，点击弹窗内部不触发 */
@@ -203,6 +234,7 @@ export default function UserFormDialog({
         }
       }}
     >
+      {/* 弹窗主体：顶部标题与副标题 + 中部表单（用户名/角色下拉/邮箱/密码）+ 底部取消与确认按钮 */}
       <div
         aria-describedby="add-user-description"
         aria-labelledby="add-user-title"
@@ -219,7 +251,9 @@ export default function UserFormDialog({
           请填写新用户信息
         </p>
 
+        {/* 表单区：禁用浏览器原生校验气泡，改由 handleSubmit 统一在字段下方渲染错误提示 */}
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
+          {/* 字段 1：用户名输入框 + 条件渲染的错误提示 */}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="new-user-name">
               用户名
@@ -245,7 +279,7 @@ export default function UserFormDialog({
             ) : null}
           </div>
 
-          {/* 自定义下拉浮层绝对定位覆盖后续字段，展开时不撑高弹窗 */}
+          {/* 字段 2：角色自定义下拉（触发按钮 + 绝对定位浮层选项，展开时不撑高弹窗） */}
           <div className={styles.field}>
             <span className={styles.label} id="new-user-role-label">
               角色
@@ -310,6 +344,7 @@ export default function UserFormDialog({
             </div>
           </div>
 
+          {/* 字段 3：邮箱输入框 + 条件渲染的错误提示 */}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="new-user-email">
               邮箱
@@ -337,6 +372,7 @@ export default function UserFormDialog({
             ) : null}
           </div>
 
+          {/* 字段 4：密码输入框 + 条件渲染的错误提示 */}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="new-user-password">
               密码
@@ -372,6 +408,7 @@ export default function UserFormDialog({
             ) : null}
           </div>
 
+          {/* 底部按钮区：右对齐的“取消”和“确认”提交按钮 */}
           <div className={styles.footer}>
             <button
               className={styles.cancelButton}

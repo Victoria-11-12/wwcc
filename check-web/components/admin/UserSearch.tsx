@@ -5,6 +5,12 @@ import { cn } from "@/lib/utils";
 import type { AdminUser } from "@/components/admin/user-data";
 import styles from "./UserSearch.module.css";
 
+/**
+ * 渲染搜索框右侧的放大镜图标。
+ *
+ * 参数：无。
+ * 返回：20×20 的装饰性 <svg> 图标元素。
+ */
 function SearchIcon() {
   return (
     <svg
@@ -25,20 +31,32 @@ function SearchIcon() {
   );
 }
 
+/** 用户搜索组件参数。 */
 interface UserSearchProps {
+  /** 搜索输入框当前的实时文本。 */
   query: string;
+  /** 根据当前输入匹配到的建议用户列表。 */
   suggestions: AdminUser[];
+  /** 当前高亮的建议项下标；-1 表示暂无高亮项。 */
   activeIndex: number;
+  /** 建议浮层是否处于打开请求状态。 */
   open: boolean;
+  /** 输入框文本变化时的回调，传入最新输入值。 */
   onChange: (value: string) => void;
+  /** 确认执行筛选时的回调（点击建议、点击放大镜或按 Enter 触发），传入最终筛选词。 */
   onApply: (value: string) => void;
+  /** 切换建议浮层展开/收起状态的回调。 */
   onOpenChange: (open: boolean) => void;
+  /** 更新当前高亮建议项下标的回调。 */
   onActiveIndexChange: (index: number) => void;
 }
 
 /**
- * 受控搜索框与建议浮层（combobox + listbox）。
- * 输入值与展开状态由 UserManagement 托管，方便父组件在打开弹窗或行内编辑时统一收起浮层。
+ * 受控用户搜索框与建议浮层组件（combobox + listbox）。
+ *
+ * 功能：提供用户名/邮箱关键词输入、下拉建议展示、键盘方向键选择、Enter 触发筛选及点击外部收起。
+ * 参数：见 UserSearchProps。
+ * 返回：包含输入行与绝对定位建议列表的 <div> 容器。
  */
 export default function UserSearch({
   query,
@@ -77,6 +95,11 @@ export default function UserSearch({
       document.removeEventListener("pointerdown", handlePointerDown, true);
   }, [expanded, onOpenChange, onActiveIndexChange]);
 
+  /**
+   * 处理搜索输入框键盘事件：
+   * ArrowDown/ArrowUp 循环切换建议项，Enter 选高亮建议或直接按输入词筛选，Esc/Tab 收起浮层。
+   * @param event 输入框键盘事件对象。
+   */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     // 上下键循环切换建议项；浮层未展开时直接展开并落到首/尾项。
     if (event.key === "ArrowDown") {
@@ -139,12 +162,18 @@ export default function UserSearch({
     }
   };
 
+  /**
+   * 处理点击某条搜索建议：以该建议的用户名立即触发筛选。
+   * @param user 被选中的建议用户对象。
+   */
   const handleSuggestionPick = (user: AdminUser) => {
     onApply(user.name);
   };
 
   return (
+    /* 页面结构：外层相对定位容器（.search）= 上方输入行（.field：输入框 + 放大镜按钮）+ 下方绝对定位建议浮层（ul.suggestions） */
     <div className={styles.search} ref={containerRef}>
+      {/* 上半部分：带边框的搜索输入区，左侧为文本输入框，右侧为触发搜索的放大镜按钮 */}
       <div className={styles.field}>
         <input
           aria-activedescendant={
@@ -185,6 +214,7 @@ export default function UserSearch({
         </button>
       </div>
 
+      {/* 下半部分：条件渲染的建议浮层，绝对定位覆盖在表格上方，列表项逐条展示匹配用户名 */}
       {expanded ? (
         <ul
           aria-label="用户搜索建议"

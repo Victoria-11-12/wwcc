@@ -1,24 +1,30 @@
-// 后台用户模块的共享类型、前端示例数据与纯工具函数（暂未接后端）。
+/** 后台用户可选角色类型。 */
 export type UserRole = "用户" | "管理员";
 
+/** 单条用户记录的数据结构。 */
 export interface AdminUser {
-  /** 用户序号，同时作为列表序号与头像数字；删除后不重排，新增按当前最大值递增。 */
+  /** 唯一用户序号，同时用于表格序号列与头像数字；删除行后不重新编号。 */
   id: number;
+  /** 用户名。 */
   name: string;
+  /** 用户角色（“用户”或“管理员”）。 */
   role: UserRole;
+  /** 用户邮箱地址。 */
   email: string;
-  /** 展示用注册时间（YYYY-MM-DD HH:mm）。 */
+  /** 注册时间字符串，格式为 YYYY-MM-DD HH:mm。 */
   createdAt: string;
 }
 
+/** 新增用户表单中可选的角色列表，顺序与下拉选项一致。 */
 export const ROLES: UserRole[] = ["用户", "管理员"];
 
-// 每页 6 条；总页数由数据量动态计算，不写死两页。
+/** 列表每页展示的用户条数。 */
 export const PAGE_SIZE = 6;
 
-// 搜索建议最多展示 6 条，避免浮层过长遮挡表格；实际筛选仍覆盖全量数据。
+/** 搜索建议浮层最多展示的条数上限。 */
 export const SUGGESTION_LIMIT = 6;
 
+/** 初始用户列表使用的注册时间种子数组。 */
 const SEED_CREATED_AT = [
   "2026-10-30 09:32",
   "2026-10-28 14:15",
@@ -33,8 +39,7 @@ const SEED_CREATED_AT = [
   "2026-08-27 13:48",
 ];
 
-// 11 条示例数据按每页 6 条刚好还原设计稿的 1/2 两页。
-// 注：设计稿图 08 删除“用户名1”后为 5 行，这里保持真实动态分页，因此删除后首页会补齐为 6 行。
+/** 默认初始化的 11 条本地用户数据（第 1 条为管理员，其余为普通用户）。 */
 export const INITIAL_USERS: AdminUser[] = SEED_CREATED_AT.map(
   (createdAt, index) => {
     const id = index + 1;
@@ -49,8 +54,14 @@ export const INITIAL_USERS: AdminUser[] = SEED_CREATED_AT.map(
   },
 );
 
-/** 格式化为列表展示用的 YYYY-MM-DD HH:mm。 */
+/**
+ * 将 Date 对象格式化为列表展示用的时间字符串。
+ *
+ * @param date 待格式化的日期时间对象。
+ * @returns 形如 "YYYY-MM-DD HH:mm" 的本地时间字符串。
+ */
 export function formatDateTime(date: Date): string {
+  /** 将不足两位的数字左侧补零为两位字符串。 */
   const pad = (value: number) => String(value).padStart(2, "0");
 
   return [
@@ -59,12 +70,23 @@ export function formatDateTime(date: Date): string {
   ].join(" ");
 }
 
-/** 取当前最大 id + 1，避免删除用户后新增时复用旧序号。 */
+/**
+ * 计算新增用户的下一个唯一序号（当前列表最大 id + 1），避免复用已删除的序号。
+ *
+ * @param users 当前用户列表。
+ * @returns 新的自增用户 id（列表为空时返回 1）。
+ */
 export function nextUserId(users: AdminUser[]): number {
   return users.reduce((maxId, user) => Math.max(maxId, user.id), 0) + 1;
 }
 
-/** 用户名或邮箱包含关键词即命中（忽略大小写）；空关键词不过滤。 */
+/**
+ * 判断单条用户记录是否匹配搜索关键词（用户名或邮箱包含关键词即命中，忽略大小写）。
+ *
+ * @param user 待检查的用户对象。
+ * @param keyword 用户输入的搜索关键词；为空白字符串时返回 true。
+ * @returns 命中返回 true，否则返回 false。
+ */
 export function matchesKeyword(user: AdminUser, keyword: string): boolean {
   const normalized = keyword.trim().toLowerCase();
 

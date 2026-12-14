@@ -1,7 +1,4 @@
-/*
- * 右侧主内容区与白色内容卡片。
- * 卡片使用 min-height 保持设计稿高度，分页通过 margin-top:auto 贴在卡片底部。
- */
+/* 右侧主内容区与白色内容卡片：卡片设置最小高度 624px，分页栏通过 margin-top: auto 沉底。 */
 .management {
   display: flex;
   flex: 1 1 auto;

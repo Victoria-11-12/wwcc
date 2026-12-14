@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 
+/** 匹配弹窗内所有可通过键盘聚焦的原生交互元素及自定义 tabindex 元素的选择器。 */
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -12,12 +13,15 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 /**
- * 模态弹窗焦点与滚动管理：
- * 打开时移入焦点并锁定 body 滚动，限制 Tab 在弹窗内循环，Esc 交给调用方处理，卸载时恢复滚动和原焦点。
+ * 模态弹窗焦点与背景滚动管理 Hook。
  *
- * @param containerRef 弹窗容器，焦点循环边界
- * @param initialFocusRef 打开时优先聚焦的控件；传 null 时聚焦弹窗容器本身
- * @param onEscape 按下 Esc 时的回调
+ * 功能：挂载时记录原聚焦元素、将焦点移入弹窗并锁定 body 滚动；监听键盘事件实现 Tab 焦点在弹窗内循环、
+ * 将 Esc 交给调用方处理；卸载时解除监听、恢复滚动并将焦点归还原触发元素。
+ *
+ * @param containerRef 弹窗外层容器 ref，用于限定 Tab 焦点循环范围。
+ * @param initialFocusRef 弹窗打开时优先聚焦的子元素 ref；传 null 时聚焦容器本身。
+ * @param onEscape 按下 Esc 键时触发的回调。
+ * @returns 无返回值（通过 React 副作用生效）。
  */
 export function useDialogFocus(
   containerRef: RefObject<HTMLElement | null>,
@@ -51,7 +55,10 @@ export function useDialogFocus(
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // 按 Tab 时动态查询可见可聚焦控件，兼容弹窗内条件渲染的下拉或报错节点。
+    /**
+     * 查询当前弹窗内所有可见且可聚焦的子元素。
+     * 参数：无；返回：按 DOM 顺序排列的 HTMLElement 数组。
+     */
     const getFocusableElements = () =>
       Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -61,6 +68,10 @@ export function useDialogFocus(
           element.offsetParent !== null,
       );
 
+    /**
+     * 全局键盘捕获回调：拦截 Esc 转交 onEscape，拦截 Tab/Shift+Tab 实现焦点在弹窗内首尾循环。
+     * @param event 原生键盘事件对象。
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();

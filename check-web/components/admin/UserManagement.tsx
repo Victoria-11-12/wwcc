@@ -25,26 +25,34 @@ import {
 } from "@/components/admin/user-data";
 import styles from "./UserManagement.module.css";
 
+/** 顶部操作提示条的状态对象。 */
 interface ToastState {
-  // 递增序号作为 key，保证连续触发相同文案时也能重启动画与倒计时。
+  /** 递增编号，作为 React key 保证连续弹出相同文案时重新计时。 */
   id: number;
+  /** 提示文案内容。 */
   message: string;
+  /** 提示类型：成功或失败。 */
   tone: "success" | "error";
 }
 
 /**
- * 用户管理主容器：统一维护列表、筛选、分页、行内编辑、弹窗与提示状态。
+ * 用户管理主容器组件。
  *
- * - 搜索拆成 query（输入态，驱动建议）和 appliedQuery（生效态，驱动表格），避免输入过程表格抖动；清空输入立即恢复全量列表。
- * - 建议浮层、行内编辑、新增/删除弹窗互斥，打开弹窗或进入编辑时会先关闭其余浮层。
- * - 后续接入后端时，只需替换 users 初始化以及增/改/删回调中的状态更新。
+ * 功能：集中维护用户列表、搜索词与筛选结果、当前页码、行内编辑态、新增/删除弹窗与顶部提示条状态，
+ * 并将数据和事件回调分发给 UserSearch、UserTable、UserFormDialog、DeleteUserDialog、OperationToast。
+ * 参数：无。
+ * 返回：后台右侧主内容区 <section> 元素。
  */
 export default function UserManagement() {
+  // 核心数据状态：全量用户列表。
   const [users, setUsers] = useState<AdminUser[]>(() => [...INITIAL_USERS]);
+  // 搜索状态：query 为输入框实时值（驱动建议列表），appliedQuery 为确认生效的筛选关键词（驱动表格过滤）。
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
+  // 分页与行内编辑状态：editingId 为当前处于改名状态的用户 id。
   const [page, setPage] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
+  // 浮层与弹窗状态：建议浮层展开态/高亮下标、新增弹窗开关、待删除用户对象、顶部提示状态。
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -55,7 +63,7 @@ export default function UserManagement() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // 先按已生效关键词过滤，再把当前页码钳制到新总页数范围内，防止越界空白页。
+  // 派生列表：先按生效关键词过滤，再将当前页码限制在 [1, totalPages] 内并切出当前页数据。
   const filteredUsers = useMemo(
     () => users.filter((user) => matchesKeyword(user, appliedQuery)),
     [users, appliedQuery],
@@ -81,6 +89,11 @@ export default function UserManagement() {
       .slice(0, SUGGESTION_LIMIT);
   }, [query, users]);
 
+  /**
+   * 触发顶部操作提示条。
+   * @param message 提示文案。
+   * @param tone 提示类型（"success" | "error"）。
+   */
   const showToast = useCallback(
     (message: string, tone: ToastState["tone"]) => {
       toastSequence.current += 1;
@@ -89,7 +102,7 @@ export default function UserManagement() {
     [],
   );
 
-  // 提示 2.6 秒后自动消失；依赖 toast 引用，连续弹出新提示时会重置定时器。
+  // 提示条 2.6 秒后自动隐藏；每次 toast 更新都会重置定时器。
   useEffect(() => {
     if (!toast) {
       return;
@@ -100,12 +113,16 @@ export default function UserManagement() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  /** 收起搜索建议浮层并重置键盘高亮下标。 */
   const closeSuggestions = useCallback(() => {
     setSuggestionsOpen(false);
     setActiveSuggestion(-1);
   }, []);
 
-  // 输入过程仅刷新建议；一旦清空输入则立即还原完整列表并回到第 1 页。
+  /**
+   * 处理搜索输入变化：输入非空时仅展开建议浮层；清空输入时立即恢复全量列表并回到第 1 页。
+   * @param value 输入框最新文本。
+   */
   const handleQueryChange = (value: string) => {
     setQuery(value);
     setActiveSuggestion(-1);
@@ -120,7 +137,10 @@ export default function UserManagement() {
     setSuggestionsOpen(true);
   };
 
-  // 点击建议、点击搜索图标、输入框按 Enter 统一走这里触发筛选。
+  /**
+   * 应用搜索筛选（点击建议、点击放大镜、按 Enter 共用）：更新生效关键词、重置到第 1 页并收起浮层。
+   * @param value 要生效的筛选关键词。
+   */
   const applySearch = (value: string) => {
     setQuery(value);
     setAppliedQuery(value.trim());
@@ -128,12 +148,20 @@ export default function UserManagement() {
     closeSuggestions();
   };
 
+  /**
+   * 进入某一行用户名的行内编辑态（同时收起搜索建议避免浮层重叠）。
+   * @param id 要编辑的用户 id。
+   */
   const handleStartEdit = (id: number) => {
     closeSuggestions();
     setEditingId(id);
   };
 
-  // 空用户名不覆盖原值，保留旧值并弹出失败提示。
+  /**
+   * 提交行内改名：去除首尾空白后为空则保留原值并提示错误，否则更新对应用户的名称。
+   * @param id 被编辑的用户 id。
+   * @param rawName 输入框提交的原始文本。
+   */
   const handleCommitEdit = (id: number, rawName: string) => {
     const name = rawName.trim();
 
@@ -149,13 +177,17 @@ export default function UserManagement() {
     );
   };
 
+  /** 打开新增用户弹窗，并先收起搜索建议、退出行内编辑。 */
   const handleOpenAddDialog = () => {
     closeSuggestions();
     setEditingId(null);
     setAddDialogOpen(true);
   };
 
-  // 密码仅在表单内做必填校验，不落入列表状态；id 递增，注册时间取当前本地时间。
+  /**
+   * 新增一条用户记录并关闭弹窗、显示“新增成功”（id 取当前最大值 + 1，密码不存入列表状态）。
+   * @param input 表单校验通过后的新用户数据。
+   */
   const handleAddUser = (input: NewUserInput) => {
     setUsers((previous) => {
       const newUser: AdminUser = {
@@ -172,18 +204,24 @@ export default function UserManagement() {
     showToast("新增成功", "success");
   };
 
+  /**
+   * 点击表格行“删除”按钮：关闭其他浮层、记录触发按钮（用于取消时归还焦点）并打开删除确认弹窗。
+   * @param user 待删除的用户对象。
+   * @param trigger 触发本次操作的“删除”按钮 DOM 节点。
+   */
   const handleDeleteClick = (
     user: AdminUser,
     trigger: HTMLButtonElement,
   ) => {
     closeSuggestions();
     setEditingId(null);
-    // 记录触发按钮，取消删除后把焦点还回去。
     deleteTriggerRef.current = trigger;
     setDeleteTarget(user);
   };
 
-  // 基于当前筛选结果 filteredUsers 预估删除后的总页数，避免在搜索态删空末页时停留在空页。
+  /**
+   * 确认删除目标用户：按当前筛选结果重新计算总页数，若当前页被删空则自动退回上一页，并弹出“删除成功”。
+   */
   const handleConfirmDelete = () => {
     if (!deleteTarget) {
       return;
@@ -208,6 +246,7 @@ export default function UserManagement() {
   };
 
   return (
+    /* 页面结构：外层右侧主区（<section>）= 顶部标题 <h1> + 白色内容卡片（.card）+ 条件挂载的弹窗与提示条 */
     <section className={styles.management} aria-labelledby="admin-users-title">
       <h1
         className={styles.title}
@@ -218,6 +257,7 @@ export default function UserManagement() {
         用户管理
       </h1>
 
+      {/* 白色内容卡片：上方为工具栏（左搜索框 + 右新增按钮），下方为用户表格与分页栏 */}
       <div className={styles.card}>
         <div className={styles.toolbar}>
           <UserSearch
@@ -255,7 +295,7 @@ export default function UserManagement() {
         />
       </div>
 
-      {/* 条件挂载：关闭即销毁，下次打开时表单自动重置为初始值 */}
+      {/* 浮层 1：新增用户表单弹窗（条件挂载，关闭即销毁，下次打开自动回到初始值） */}
       {addDialogOpen ? (
         <UserFormDialog
           onCancel={() => setAddDialogOpen(false)}
@@ -263,6 +303,7 @@ export default function UserManagement() {
         />
       ) : null}
 
+      {/* 浮层 2：删除用户二次确认弹窗 */}
       {deleteTarget ? (
         <DeleteUserDialog
           user={deleteTarget}
@@ -279,6 +320,7 @@ export default function UserManagement() {
         />
       ) : null}
 
+      {/* 浮层 3：顶部居中的成功/失败操作提示条 */}
       {toast ? (
         <OperationToast
           key={toast.id}
