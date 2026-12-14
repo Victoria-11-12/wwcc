@@ -12,19 +12,19 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 /**
- * 弹窗基础行为：打开后聚焦弹窗、锁定页面滚动、限制 Tab 焦点范围，
- * Escape 交给调用方处理，关闭后把焦点还给打开弹窗前的元素。
+ * 模态弹窗焦点与滚动管理：
+ * 打开时移入焦点并锁定 body 滚动，限制 Tab 在弹窗内循环，Esc 交给调用方处理，卸载时恢复滚动和原焦点。
  *
- * @param containerRef 弹窗最外层元素，焦点循环只在这个元素内部进行
- * @param initialFocusRef 打开时优先聚焦的元素；传 null 则聚焦弹窗本身
- * @param onEscape 按下 Esc 时的回调（例如先关闭下拉，再关闭弹窗）
+ * @param containerRef 弹窗容器，焦点循环边界
+ * @param initialFocusRef 打开时优先聚焦的控件；传 null 时聚焦弹窗容器本身
+ * @param onEscape 按下 Esc 时的回调
  */
 export function useDialogFocus(
   containerRef: RefObject<HTMLElement | null>,
   initialFocusRef: RefObject<HTMLElement | null> | null,
   onEscape: () => void,
 ) {
-  // 用 ref 保存最新的 Esc 回调，避免父组件每次渲染都重新绑定键盘监听。
+  // 用 ref 持有最新 onEscape，避免调用方内联函数变动导致主 effect 重跑并重置焦点。
   const onEscapeRef = useRef(onEscape);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function useDialogFocus(
       return;
     }
 
-    // 记住打开弹窗前聚焦的元素（通常是“新增用户”或“删除”按钮），关闭时还回去。
+    // 记录打开前的聚焦元素，弹窗卸载时归还焦点。
     const previouslyFocused =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -47,11 +47,11 @@ export function useDialogFocus(
 
     initialTarget.focus({ preventScroll: true });
 
-    // 锁定背景滚动，避免弹窗打开时后面的页面还能滚动。
+    // 锁定背景滚动，卸载时恢复原 overflow。
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // 收集当前可见、可聚焦的元素，用于实现 Tab 首尾循环。
+    // 按 Tab 时动态查询可见可聚焦控件，兼容弹窗内条件渲染的下拉或报错节点。
     const getFocusableElements = () =>
       Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -62,7 +62,6 @@ export function useDialogFocus(
       );
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Esc 交给具体弹窗处理：新增弹窗先关角色下拉，删除弹窗直接取消。
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -89,14 +88,14 @@ export function useDialogFocus(
           ? document.activeElement
           : null;
 
-      // 焦点还在弹窗容器上（刚打开）时，Tab 进入第一个可聚焦元素。
+      // 刚打开时焦点在弹窗容器上（不在子控件列表里），首次 Tab/Shift+Tab 切到首/尾控件。
       if (!activeElement || !focusableElements.includes(activeElement)) {
         event.preventDefault();
         (event.shiftKey ? lastElement : firstElement).focus();
         return;
       }
 
-      // 在最后一个元素按 Tab 回到第一个；在第一个元素按 Shift+Tab 回到最后一个。
+      // 首尾循环，防止 Tab 逃出弹窗。
       if (event.shiftKey && activeElement === firstElement) {
         event.preventDefault();
         lastElement.focus();
@@ -106,13 +105,14 @@ export function useDialogFocus(
       }
     };
 
+    // 捕获阶段监听，确保 Esc/Tab 拦截优先于弹窗内部子控件。
     document.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown, true);
       document.body.style.overflow = previousOverflow;
 
-      // 关闭弹窗后把焦点还回触发按钮；如果按钮已经随行删除，则不再强制聚焦。
+      // 归还前检查 isConnected，防止触发按钮已随删除行一起被移除。
       if (previouslyFocused?.isConnected) {
         previouslyFocused.focus({ preventScroll: true });
       }

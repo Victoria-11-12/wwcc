@@ -25,59 +25,37 @@ import {
 } from "@/components/admin/user-data";
 import styles from "./UserManagement.module.css";
 
-/** 顶部提示条的状态：id 用于重新触发计时，tone 决定成功/失败样式。 */
 interface ToastState {
+  // 递增序号作为 key，保证连续触发相同文案时也能重启动画与倒计时。
   id: number;
   message: string;
   tone: "success" | "error";
 }
 
 /**
- * 后台用户管理主容器（客户端组件）。
+ * 用户管理主容器：统一维护列表、筛选、分页、行内编辑、弹窗与提示状态。
  *
- * 数据流：
- * users（唯一数据源）
- *   → 按 appliedQuery 过滤得到 filteredUsers
- *   → 按 PAGE_SIZE 切出当前页 pageUsers
- *   → 交给 UserTable 渲染
- *
- * 搜索为什么要区分 query 和 appliedQuery：
- * - query：输入框实时值，只用来显示建议；
- * - appliedQuery：点击建议、点击放大镜或按 Enter 后才更新，真正参与表格筛选。
- * 这样输入过程中表格不会来回跳，清空输入时则立即恢复完整列表。
- *
- * 交互协调：
- * - 搜索建议、新增弹窗、删除确认不会同时打开；
- * - 行内编辑只允许修改用户名；
- * - 增删改的结果统一通过顶部提示条反馈，提示 2.6 秒后自动消失。
- *
- * 更完整的模块说明见同目录 README.md。
+ * - 搜索拆成 query（输入态，驱动建议）和 appliedQuery（生效态，驱动表格），避免输入过程表格抖动；清空输入立即恢复全量列表。
+ * - 建议浮层、行内编辑、新增/删除弹窗互斥，打开弹窗或进入编辑时会先关闭其余浮层。
+ * - 后续接入后端时，只需替换 users 初始化以及增/改/删回调中的状态更新。
  */
 export default function UserManagement() {
-  // 用户数据：当前用示例数据初始化；接入后端时只需替换这里的初始值和增删改请求。
   const [users, setUsers] = useState<AdminUser[]>(() => [...INITIAL_USERS]);
-
-  // 搜索：query 是输入框显示值，appliedQuery 是真正参与筛选的关键词。
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
-
-  // 分页与行内编辑：editingId 记录当前正在改用户名的那一行。
   const [page, setPage] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
-
-  // 弹窗与提示：deleteTarget 不为空时显示删除确认框。
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  // toastSequence 保证同一句提示重复出现时也能重新触发计时。
   const toastSequence = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // 派生数据：先按已应用的关键词筛选，再切出当前页；页码不会超过实际页数。
+  // 先按已生效关键词过滤，再把当前页码钳制到新总页数范围内，防止越界空白页。
   const filteredUsers = useMemo(
     () => users.filter((user) => matchesKeyword(user, appliedQuery)),
     [users, appliedQuery],
@@ -90,7 +68,7 @@ export default function UserManagement() {
     currentPage * PAGE_SIZE,
   );
 
-  // 搜索建议只匹配用户名，并限制展示条数；真正的筛选范围仍然包括邮箱。
+  // 建议列表只匹配用户名并截断条数；真正筛选（matchesKeyword）同时匹配用户名和邮箱。
   const suggestions = useMemo(() => {
     const keyword = query.trim().toLowerCase();
 
@@ -111,7 +89,7 @@ export default function UserManagement() {
     [],
   );
 
-  // 提示条 2.6 秒后自动消失；如果期间又出现新提示，会重新开始计时。
+  // 提示 2.6 秒后自动消失；依赖 toast 引用，连续弹出新提示时会重置定时器。
   useEffect(() => {
     if (!toast) {
       return;
@@ -127,8 +105,7 @@ export default function UserManagement() {
     setActiveSuggestion(-1);
   }, []);
 
-  // 输入时不立即筛选：只更新输入值并打开建议。
-  // 清空输入时特殊处理，立即恢复完整列表并回到第一页。
+  // 输入过程仅刷新建议；一旦清空输入则立即还原完整列表并回到第 1 页。
   const handleQueryChange = (value: string) => {
     setQuery(value);
     setActiveSuggestion(-1);
@@ -143,7 +120,7 @@ export default function UserManagement() {
     setSuggestionsOpen(true);
   };
 
-  // 三个筛选入口共用：点击建议项、点击放大镜、在输入框按 Enter。
+  // 点击建议、点击搜索图标、输入框按 Enter 统一走这里触发筛选。
   const applySearch = (value: string) => {
     setQuery(value);
     setAppliedQuery(value.trim());
@@ -156,7 +133,7 @@ export default function UserManagement() {
     setEditingId(id);
   };
 
-  // 行内改名提交：空名称不覆盖原值，保留旧用户名并提示失败。
+  // 空用户名不覆盖原值，保留旧值并弹出失败提示。
   const handleCommitEdit = (id: number, rawName: string) => {
     const name = rawName.trim();
 
@@ -178,7 +155,7 @@ export default function UserManagement() {
     setAddDialogOpen(true);
   };
 
-  // 新增用户：序号继续递增，注册时间取当前时间；密码只做校验，不进入列表数据。
+  // 密码仅在表单内做必填校验，不落入列表状态；id 递增，注册时间取当前本地时间。
   const handleAddUser = (input: NewUserInput) => {
     setUsers((previous) => {
       const newUser: AdminUser = {
@@ -201,12 +178,12 @@ export default function UserManagement() {
   ) => {
     closeSuggestions();
     setEditingId(null);
-    // 记住触发删除的按钮，取消弹窗时把焦点还回去。
+    // 记录触发按钮，取消删除后把焦点还回去。
     deleteTriggerRef.current = trigger;
     setDeleteTarget(user);
   };
 
-  // 删除前先按“删除后的数据量”算页数，当前页被删空时自动退回上一页。
+  // 基于当前筛选结果 filteredUsers 预估删除后的总页数，避免在搜索态删空末页时停留在空页。
   const handleConfirmDelete = () => {
     if (!deleteTarget) {
       return;
@@ -226,7 +203,7 @@ export default function UserManagement() {
     setPage((previous) => Math.min(previous, remainingPages));
     showToast("删除成功", "success");
 
-    // 被删除行的“删除”按钮已随行消失，把焦点交给页面标题，避免焦点丢到页面外。
+    // 该行“删除”按钮已随行移除，等弹窗卸载清理完成后将焦点移至页面标题（h1 带 tabIndex=-1），避免焦点落空。
     window.setTimeout(() => headingRef.current?.focus(), 0);
   };
 
@@ -242,7 +219,6 @@ export default function UserManagement() {
       </h1>
 
       <div className={styles.card}>
-        {/* 工具栏：左侧搜索，右侧打开新增用户弹窗 */}
         <div className={styles.toolbar}>
           <UserSearch
             query={query}
@@ -263,7 +239,6 @@ export default function UserManagement() {
           </button>
         </div>
 
-        {/* 列表区只接收当前页数据；分页、行内编辑和删除按钮都通过回调交给本组件处理 */}
         <UserTable
           users={pageUsers}
           totalCount={filteredUsers.length}
@@ -280,7 +255,7 @@ export default function UserManagement() {
         />
       </div>
 
-      {/* 新增弹窗只在打开时挂载，关闭即销毁，下次打开时表单自动回到初始值 */}
+      {/* 条件挂载：关闭即销毁，下次打开时表单自动重置为初始值 */}
       {addDialogOpen ? (
         <UserFormDialog
           onCancel={() => setAddDialogOpen(false)}
@@ -288,12 +263,12 @@ export default function UserManagement() {
         />
       ) : null}
 
-      {/* 删除弹窗：显示待删除的用户名，确认后按 user.id 精确删除 */}
       {deleteTarget ? (
         <DeleteUserDialog
           user={deleteTarget}
           onCancel={() => {
             setDeleteTarget(null);
+            // 兜底归还焦点：在弹窗卸载后确保焦点回到触发该弹窗的“删除”按钮。
             window.setTimeout(() => {
               if (deleteTriggerRef.current?.isConnected) {
                 deleteTriggerRef.current.focus();
@@ -304,7 +279,6 @@ export default function UserManagement() {
         />
       ) : null}
 
-      {/* 操作结果提示：成功/失败共用同一个固定位置，2.6 秒后自动消失 */}
       {toast ? (
         <OperationToast
           key={toast.id}

@@ -37,15 +37,8 @@ interface UserSearchProps {
 }
 
 /**
- * 用户搜索框 + 建议列表（受控组合框）。
- *
- * 组件本身不保存搜索词、建议数据和展开状态，全部由 UserManagement 传入，
- * 这样父组件可以在打开新增/删除弹窗前统一收起建议浮层。
- *
- * 三个筛选入口：
- * 1. 点击建议项 → 用该用户名筛选；
- * 2. 点击放大镜 → 用当前输入值筛选；
- * 3. 输入框按 Enter → 有高亮建议时选建议，否则用当前输入值筛选。
+ * 受控搜索框与建议浮层（combobox + listbox）。
+ * 输入值与展开状态由 UserManagement 托管，方便父组件在打开弹窗或行内编辑时统一收起浮层。
  */
 export default function UserSearch({
   query,
@@ -62,7 +55,7 @@ export default function UserSearch({
   const hasSuggestions = suggestions.length > 0;
   const expanded = open && hasSuggestions;
 
-  // 点击搜索框和建议浮层以外的区域时收起建议。
+  // 捕获阶段监听外部点击，避免被页面内其他区域的 stopPropagation 拦住导致浮层关不掉。
   useEffect(() => {
     if (!expanded) {
       return;
@@ -85,7 +78,7 @@ export default function UserSearch({
   }, [expanded, onOpenChange, onActiveIndexChange]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    // 方向键在建议项之间循环；浮层未展开时先展开并定位到第一/最后一项。
+    // 上下键循环切换建议项；浮层未展开时直接展开并落到首/尾项。
     if (event.key === "ArrowDown") {
       event.preventDefault();
 
@@ -118,7 +111,7 @@ export default function UserSearch({
       return;
     }
 
-    // Enter：优先选择当前高亮的建议，否则把输入框里的关键词应用为筛选条件。
+    // 有高亮建议时优先按建议用户名筛选，否则按当前输入词筛选。
     if (event.key === "Enter") {
       event.preventDefault();
 
@@ -131,7 +124,6 @@ export default function UserSearch({
       return;
     }
 
-    // Esc 只关闭建议浮层，不影响页面其他部分。
     if (event.key === "Escape") {
       if (expanded) {
         event.preventDefault();
@@ -141,14 +133,12 @@ export default function UserSearch({
       return;
     }
 
-    // Tab 离开搜索区域时收起浮层，让焦点正常移到下一个控件。
     if (event.key === "Tab") {
       onOpenChange(false);
       onActiveIndexChange(-1);
     }
   };
 
-  // 点击建议项：把用户名填回输入框，并立即按该用户名筛选。
   const handleSuggestionPick = (user: AdminUser) => {
     onApply(user.name);
   };
@@ -187,7 +177,7 @@ export default function UserSearch({
           onClick={() => {
             onApply(query);
           }}
-          /* 保持输入框焦点，点击按钮时不会先触发输入框 blur 把浮层收起。 */
+          /* 阻止 mousedown 抢走输入框焦点，避免点击搜索图标前触发焦态抖动 */
           onMouseDown={(event) => event.preventDefault()}
           type="button"
         >
@@ -195,7 +185,6 @@ export default function UserSearch({
         </button>
       </div>
 
-      {/* 建议浮层绝对定位覆盖在表格上方，不推挤页面布局；最多展示 SUGGESTION_LIMIT 条 */}
       {expanded ? (
         <ul
           aria-label="用户搜索建议"
@@ -213,7 +202,7 @@ export default function UserSearch({
               id={`${listId}-option-${user.id}`}
               key={user.id}
               onClick={() => handleSuggestionPick(user)}
-              /* 阻止 mousedown 抢焦点，保证点击建议项时输入框仍保持聚焦。 */
+              /* 阻止 mousedown 抢焦点，确保点击建议项时 click 稳定触发且输入框保持聚焦 */
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => onActiveIndexChange(index)}
               role="option"
