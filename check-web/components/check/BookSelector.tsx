@@ -1,12 +1,14 @@
+"use client";
+
+import { useState } from "react";
+
 import styles from "./BookSelector.module.css";
 
 // 冒号后面的字符串组成分类可选值，避免代码中出现其他错误分类名。
 export type BookCategory = "起点中文网" | "番茄小说网" | "其它";
 
 interface BookSelectorProps {
-  activeCategory: BookCategory | null; // 当前展开的分类，不代表已经选中书籍。
   selectedBook: string | null; // 已经选中的具体书名。
-  onCategoryClick: (category: BookCategory) => void; // 点击分类时更新展开状态。
   onBookSelect: (book: string) => void; // 点击书籍时完成单选。
 }
 
@@ -28,11 +30,26 @@ export const BOOK_OPTIONS: Record<BookCategory, string[]> = {
 export const EXAMPLE_BOOKS = Object.values(BOOK_OPTIONS).flat();
 
 export default function BookSelector({
-  activeCategory,
   selectedBook,
-  onCategoryClick,
   onBookSelect,
 }: BookSelectorProps) {
+  // 分类下拉属于书籍组件的界面状态，不需要放进表单主状态。
+  const [activeCategory, setActiveCategory] =
+    useState<BookCategory | null>(null);
+
+  function handleCategoryClick(category: BookCategory) {
+    // 点击另一个分类会切换下拉；再次点击当前分类会关闭下拉。
+    setActiveCategory((current) =>
+      current === category ? null : category,
+    );
+  }
+
+  function handleBookSelect(book: string) {
+    // 选书时先关闭本地下拉，再通知表单保存唯一选中的书籍。
+    setActiveCategory(null);
+    onBookSelect(book);
+  }
+
   return (
     <div className={styles.row}>
       <h2 className={styles.heading}>对标书籍</h2>
@@ -53,7 +70,7 @@ export default function BookSelector({
                 data-active={activeCategory === category}
                 aria-expanded={activeCategory === category}
                 aria-haspopup="listbox"
-                onClick={() => onCategoryClick(category)}
+                onClick={() => handleCategoryClick(category)}
               >
                 {category}
               </button>
@@ -74,7 +91,7 @@ export default function BookSelector({
                       role="option"
                       aria-selected={selectedBook === book}
                       key={book}
-                      onClick={() => onBookSelect(book)}
+                      onClick={() => handleBookSelect(book)}
                     >
                       {book}
                     </button>

@@ -8,20 +8,15 @@ import { EXAMPLE_BOOKS } from "@/components/check/BookSelector";
 import styles from "./BookSearch.module.css";
 
 interface BookSearchProps {
-  query: string; // 当前搜索关键词。
-  onQueryChange: (query: string) => void; // 输入关键词时同步给表单状态。
   onBookSelect: (book: string) => void; // 点击建议书籍时完成单选。
-  onSearchFocus: () => void; // 开始搜索时关闭分类下拉。
 }
 
 // 把与关键词匹配的文字标记成蓝色，其余文字保持原样。
 function highlightMatch(text: string, query: string): ReactNode {
   const keyword = query.trim();
 
-  // 先找到关键词第一次出现的位置，不区分英文字母大小写。
-  const matchIndex = text
-    .toLocaleLowerCase()
-    .indexOf(keyword.toLocaleLowerCase());
+  // 先找到关键词在书名中第一次出现的位置。
+  const matchIndex = text.indexOf(keyword);
 
   if (!keyword || matchIndex < 0) {
     return text;
@@ -40,33 +35,35 @@ function highlightMatch(text: string, query: string): ReactNode {
 }
 
 export default function BookSearch({
-  query,
-  onQueryChange,
   onBookSelect,
-  onSearchFocus,
 }: BookSearchProps) {
+  // 关键词和建议列表属于搜索组件的界面状态。
+  const [query, setQuery] = useState("");
   // 建议浮层是否打开；搜索词为空时即使打开也不会显示内容。
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const keyword = query.trim();
 
   // 书名中包含关键词即可匹配，例如输入“精神”可以找到“我在精神病院学斩神”。
-  // 统一转成小写后再比较，英文关键词也不会受大小写影响。
   const matchingBooks = keyword
-    ? EXAMPLE_BOOKS.filter((book) =>
-        book.toLocaleLowerCase().includes(keyword.toLocaleLowerCase()),
-      )
+    ? EXAMPLE_BOOKS.filter((book) => book.includes(keyword))
     : [];
 
   function handleInputChange(value: string) {
-    onQueryChange(value);
+    setQuery(value);
     // 输入关键词后立即展示匹配建议。
     setIsSuggestionsOpen(value.trim().length > 0);
   }
 
   function handleSearch() {
-    onSearchFocus();
     // 点击搜索按钮时，按当前关键词重新展示匹配结果。
     setIsSuggestionsOpen(keyword.length > 0);
+  }
+
+  function handleBookSelect(book: string) {
+    // 选书后清空搜索词并关闭建议列表，再交给表单保存。
+    setQuery("");
+    setIsSuggestionsOpen(false);
+    onBookSelect(book);
   }
 
   return (
@@ -101,7 +98,6 @@ export default function BookSearch({
           placeholder="请输入书名或作者名进行搜索..."
           onChange={(event) => handleInputChange(event.target.value)}
           onFocus={() => {
-            onSearchFocus();
             if (keyword.length > 0) {
               setIsSuggestionsOpen(true);
             }
@@ -128,7 +124,7 @@ export default function BookSearch({
                   // 阻止默认失焦后，鼠标点击仍能正常触发下面的 onClick。
                   event.preventDefault();
                 }}
-                onClick={() => onBookSelect(book)}
+                onClick={() => handleBookSelect(book)}
               >
                 {highlightMatch(book, keyword)}
               </button>
