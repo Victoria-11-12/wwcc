@@ -185,7 +185,7 @@ export default function UserManagement() {
   };
 
   /**
-   * 新增一条用户记录并关闭弹窗、显示“新增成功”（id 取当前最大值 + 1，密码不存入列表状态）。
+   * 新增一条用户记录并关闭弹窗、显示“新增成功”（id 取当前最大值 + 1）。
    * @param input 表单校验通过后的新用户数据。
    */
   const handleAddUser = (input: NewUserInput) => {

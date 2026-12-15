@@ -10,7 +10,7 @@ import styles from "./UserFormDialog.module.css";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** 需要做文本校验的表单字段名。 */
-type TextField = "name" | "email" | "password";
+type TextField = "name" | "email";
 
 /** 各文本字段的校验报错文案映射表。 */
 type FieldErrors = Partial<Record<TextField, string>>;
@@ -23,8 +23,6 @@ export interface NewUserInput {
   role: UserRole;
   /** 邮箱地址（提交时已去除首尾空白）。 */
   email: string;
-  /** 登录密码（表单必填项）。 */
-  password: string;
 }
 
 /** 新增用户弹窗组件参数。 */
@@ -38,7 +36,7 @@ interface UserFormDialogProps {
 /**
  * 新增用户表单弹窗组件。
  *
- * 功能：提供用户名、自定义角色下拉、邮箱、密码四个字段的输入与提交前本地校验（必填项与邮箱格式），
+ * 功能：提供用户名、自定义角色下拉、邮箱三个字段的输入与提交前本地校验（必填项与邮箱格式），
  * 校验失败时展示字段错误并聚焦首个报错项，校验通过后调用 onSubmit 并防重复提交。
  * 参数：见 UserFormDialogProps（onCancel、onSubmit）。
  * 返回：全屏半透明遮罩与居中表单弹窗 JSX。
@@ -51,7 +49,6 @@ export default function UserFormDialog({
     name: "",
     role: "用户",
     email: "",
-    password: "",
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [roleOpen, setRoleOpen] = useState(false);
@@ -60,7 +57,6 @@ export default function UserFormDialog({
   const dialogRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
-  const passwordInputRef = useRef<HTMLInputElement>(null);
   const roleButtonRef = useRef<HTMLButtonElement>(null);
   const roleWrapRef = useRef<HTMLDivElement>(null);
   // 提交后加锁，防止连点“确认”或连按 Enter 触发重复新增。
@@ -101,7 +97,7 @@ export default function UserFormDialog({
 
   /**
    * 更新指定文本字段的值，并清除该字段已有的校验错误。
-   * @param field 字段名（"name" | "email" | "password"）。
+   * @param field 字段名（"name" | "email"）。
    * @param value 最新的输入值。
    */
   const updateTextField = (field: TextField, value: string) => {
@@ -173,7 +169,7 @@ export default function UserFormDialog({
   };
 
   /**
-   * 处理表单提交：依次校验用户名、邮箱（必填+格式）、密码；
+   * 处理表单提交：依次校验用户名、邮箱（必填+格式）；
    * 校验失败则展示错误并聚焦第一个出错字段，校验通过则加锁并回调 onSubmit。
    * @param event 表单提交事件对象。
    */
@@ -198,10 +194,6 @@ export default function UserFormDialog({
       nextErrors.email = "请输入有效的邮箱地址";
     }
 
-    if (!form.password) {
-      nextErrors.password = "请输入密码";
-    }
-
     setErrors(nextErrors);
 
     if (nextErrors.name) {
@@ -214,13 +206,8 @@ export default function UserFormDialog({
       return;
     }
 
-    if (nextErrors.password) {
-      passwordInputRef.current?.focus();
-      return;
-    }
-
     submittedRef.current = true;
-    onSubmit({ name, role: form.role, email, password: form.password });
+    onSubmit({ name, role: form.role, email });
   };
 
   return (
@@ -234,7 +221,7 @@ export default function UserFormDialog({
         }
       }}
     >
-      {/* 弹窗主体：顶部标题与副标题 + 中部表单（用户名/角色下拉/邮箱/密码）+ 底部取消与确认按钮 */}
+      {/* 弹窗主体：顶部标题与副标题 + 中部表单（用户名/角色下拉/邮箱）+ 底部取消与确认按钮 */}
       <div
         aria-describedby="add-user-description"
         aria-labelledby="add-user-title"
@@ -368,42 +355,6 @@ export default function UserFormDialog({
             {errors.email ? (
               <p className={styles.error} id="new-user-email-error" role="alert">
                 {errors.email}
-              </p>
-            ) : null}
-          </div>
-
-          {/* 字段 4：密码输入框 + 条件渲染的错误提示 */}
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="new-user-password">
-              密码
-            </label>
-            <input
-              aria-describedby={
-                errors.password ? "new-user-password-error" : undefined
-              }
-              aria-invalid={Boolean(errors.password)}
-              autoComplete="new-password"
-              className={cn(
-                styles.input,
-                errors.password && styles.inputError,
-              )}
-              id="new-user-password"
-              maxLength={64}
-              onChange={(event) =>
-                updateTextField("password", event.target.value)
-              }
-              placeholder="••••••••"
-              ref={passwordInputRef}
-              type="password"
-              value={form.password}
-            />
-            {errors.password ? (
-              <p
-                className={styles.error}
-                id="new-user-password-error"
-                role="alert"
-              >
-                {errors.password}
               </p>
             ) : null}
           </div>
