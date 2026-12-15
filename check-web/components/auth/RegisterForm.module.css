@@ -105,10 +105,17 @@
   width: 100%;
 }
 
-/* 密码输入框需要给右侧显示按钮留出空间。 */
+/* 密码输入框需要为右侧按钮预留空间。 */
 .passwordRow .input {
-  /* 右侧增加 48px 内边距，避免文字被眼睛图标遮挡。 */
+  /* 右侧增加 48px 内边距，避免密码文字被按钮遮挡。 */
   padding-right: 48px;
+}
+
+/* 隐藏 Edge 密码输入框自带的显示按钮，避免与自定义按钮重复。 */
+.passwordRow .input::-ms-reveal,
+.passwordRow .input::-ms-clear {
+  /* 使用 display: none 移除浏览器原生密码按钮。 */
+  display: none;
 }
 
 /* 密码显示与隐藏按钮。 */

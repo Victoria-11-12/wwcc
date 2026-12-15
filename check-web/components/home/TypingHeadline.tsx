@@ -12,8 +12,8 @@ export default function TypingHeadline() {
     <div className={styles.headline}>
       <Typewriter
         options={{
-          /* 使用实心矩形作为文字末尾的光标。 */
-          cursor: "▌",
+          /* 使用竖线作为文字末尾的光标。 */
+          cursor: "▏",
 
           /* 每个字符之间等待约 120 毫秒。 */
           delay: 120,

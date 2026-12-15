@@ -111,6 +111,13 @@
   padding-right: 48px;
 }
 
+/* 隐藏 Edge 密码输入框自带的显示按钮，避免与自定义按钮重复。 */
+.passwordRow .input::-ms-reveal,
+.passwordRow .input::-ms-clear {
+  /* 使用 display: none 移除浏览器原生密码按钮。 */
+  display: none;
+}
+
 /* 密码显示和隐藏按钮。 */
 .visibilityButton {
   /* 使用绝对定位把按钮放到输入框右侧。 */
