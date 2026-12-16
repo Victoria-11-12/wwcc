@@ -1,0 +1,92 @@
+/* 个人信息页的白色顶部导航栏。 */
+.header {
+  /* 使用 flex 布局排列品牌名称和返回链接。 */
+  display: flex;
+
+  /* 两个子元素分别靠左和靠右对齐。 */
+  justify-content: space-between;
+
+  /* 品牌名称和返回链接在垂直方向居中。 */
+  align-items: center;
+
+  /* 导航栏高度设置为 68px，与登录注册页保持一致。 */
+  height: 68px;
+
+  /* 左右保留 32px 内边距，避免内容贴住视口边缘。 */
+  padding: 0 32px;
+
+  /* 导航栏背景使用纯白色。 */
+  background: #fff;
+
+  /* 在导航栏底部增加浅色分隔线。 */
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* 左侧网站品牌名称。 */
+.brand {
+  /* 使用深色文字提高品牌名称的对比度。 */
+  color: #111827;
+
+  /* 品牌字号设置为 22px。 */
+  font-size: 22px;
+
+  /* 使用粗体字让品牌名称更醒目。 */
+  font-weight: 800;
+
+  /* 轻微收紧字间距，使中文名称更紧凑。 */
+  letter-spacing: -0.02em;
+}
+
+/* 右侧返回首页链接。 */
+.homeLink {
+  /* 使用蓝色与页面主操作色保持一致。 */
+  color: #2563eb;
+
+  /* 链接字号设置为 16px。 */
+  font-size: 16px;
+
+  /* 使用中等字重，保证链接清晰但不过度突出。 */
+  font-weight: 500;
+
+  /* 去掉链接默认下划线。 */
+  text-decoration: none;
+
+  /* 颜色变化使用 0.2 秒过渡效果。 */
+  transition: color 0.2s ease;
+}
+
+/* 鼠标悬停在返回首页链接上时加深颜色。 */
+.homeLink:hover {
+  /* 使用更深的蓝色提供悬停反馈。 */
+  color: #1d4ed8;
+}
+
+/* 使用键盘聚焦返回首页链接时显示焦点轮廓。 */
+.homeLink:focus-visible {
+  /* 使用 2px 蓝色实线标识当前焦点。 */
+  outline: 2px solid #2563eb;
+
+  /* 焦点框与文字之间保留 3px 间距。 */
+  outline-offset: 3px;
+
+  /* 为焦点框设置 4px 圆角。 */
+  border-radius: 4px;
+}
+
+/* 窄屏下调整导航栏尺寸。 */
+@media (max-width: 640px) {
+  .header {
+    /* 手机端减少左右内边距，给内容留出更多空间。 */
+    padding: 0 16px;
+  }
+
+  .brand {
+    /* 手机端稍微缩小品牌文字。 */
+    font-size: 20px;
+  }
+
+  .homeLink {
+    /* 手机端稍微缩小返回链接文字。 */
+    font-size: 14px;
+  }
+}

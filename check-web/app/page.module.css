@@ -1,0 +1,32 @@
+/* 首页最外层页面容器。 */
+.page {
+  /* 页面至少占满整个浏览器视口高度。 */
+  min-height: 100vh;
+
+  /* 页面宽度占满父容器，确保背景可以完整铺开。 */
+  width: 100%;
+
+  /*
+   * 隐藏超出视口的内容。
+   * 防止大字号标题或装饰元素导致页面出现横向滚动条。
+   */
+  overflow: hidden;
+
+  /*
+   * 使用设计稿提供的背景图片。
+   * public 目录中的文件通过根路径 /home/... 访问。
+   */
+  background-image: url("/home/background.png");
+
+  /*
+   * 背景图片按比例放大，直到完整覆盖整个页面区域。
+   * cover 可能会裁掉图片的边缘，但不会留下空白。
+   */
+  background-size: cover;
+
+  /* 背景图片的中心点与页面中心点对齐。 */
+  background-position: center;
+
+  /* 背景覆盖整个页面时禁止重复平铺。 */
+  background-repeat: no-repeat;
+}

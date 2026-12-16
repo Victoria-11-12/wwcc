@@ -1,7 +1,11 @@
-export default function Start() {
+import HomeHero from "@/components/home/HomeHero";
+import styles from "./page.module.css";
+
+export default function HomePage() {
   return (
-    <div>
-      <div>首页</div>
-    </div>
+    <main className={styles.page}>
+      {/* HomeHero 负责组合标题和操作按钮。 */}
+      <HomeHero />
+    </main>
   );
 }

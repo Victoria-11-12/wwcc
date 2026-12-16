@@ -1,0 +1,143 @@
+/* 验证码输入框、数字框和刷新图标共用的横向容器。 */
+.row {
+  /* 使用 flex 布局，让子元素按水平方向排列。 */
+  display: flex;
+
+  /* 让三个子元素在垂直方向上居中对齐。 */
+  align-items: center;
+
+  /* 三个子元素之间保留 10px 间距。 */
+  gap: 10px;
+
+  /* 容器占满父元素的可用宽度。 */
+  width: 100%;
+}
+
+/* 验证码文字输入框。 */
+.input {
+  /* 让输入框占据剩余的横向空间。 */
+  flex: 1;
+
+  /* 输入框高度设置为 44px，保证点击区域足够大。 */
+  height: 44px;
+
+  /* 输入框左右保留 14px 内边距，避免文字贴边。 */
+  padding: 0 14px;
+
+  /* 输入框边框使用浅灰色。 */
+  border: 1px solid #d1d5db;
+
+  /* 输入框四个角使用 8px 圆角。 */
+  border-radius: 8px;
+
+  /* 输入框背景使用白色。 */
+  background: #fff;
+
+  /* 输入文字颜色使用深灰色。 */
+  color: #111827;
+
+  /* 输入文字字号设置为 15px。 */
+  font-size: 15px;
+
+  /* 去掉浏览器默认的聚焦轮廓，改由下面统一设置。 */
+  outline: none;
+
+  /* 边框和阴影变化使用 0.2 秒平滑过渡。 */
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 输入框获得键盘或鼠标焦点时的状态。 */
+.input:focus {
+  /* 聚焦时把边框颜色改为蓝色。 */
+  border-color: #2563eb;
+
+  /* 聚焦时增加浅蓝色外发光，明确当前输入位置。 */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 输入框占位文字的样式。 */
+.input::placeholder {
+  /* 占位文字使用较浅的灰色。 */
+  color: #9ca3af;
+}
+
+/* 右侧固定的四位数字框。 */
+.codeBox {
+  /* 数字框宽度固定为 96px。 */
+  width: 96px;
+
+  /* 数字框高度与左侧输入框保持一致。 */
+  height: 44px;
+
+  /* 使用 flex 布局排列数字内容。 */
+  display: flex;
+
+  /* 让数字在数字框内部垂直居中。 */
+  align-items: center;
+
+  /* 让数字在数字框内部水平居中。 */
+  justify-content: center;
+
+  /* 数字框边框使用浅灰色。 */
+  border: 1px solid #d1d5db;
+
+  /* 数字框使用 8px 圆角，与其他输入控件保持一致。 */
+  border-radius: 8px;
+
+  /* 数字框背景使用极浅灰色，表示它不可输入。 */
+  background: #f9fafb;
+
+  /* 数字文字颜色使用深灰色。 */
+  color: #374151;
+
+  /* 数字字号设置为 16px。 */
+  font-size: 16px;
+
+  /* 增加 0.12em 字距，让四位数字更容易辨认。 */
+  letter-spacing: 0.12em;
+
+  /* 禁止用户选中固定验证码数字，避免误以为它是真实可复制验证码。 */
+  user-select: none;
+}
+
+/* 刷新图标的容器。 */
+.refreshIcon {
+  /* 容器宽度固定为 24px，避免图标尺寸影响布局。 */
+  width: 24px;
+
+  /* 容器高度固定为 24px，与宽度形成正方形区域。 */
+  height: 24px;
+
+  /* 使用 flex 布局排列内部图标。 */
+  display: flex;
+
+  /* 让图标在容器内部垂直居中。 */
+  align-items: center;
+
+  /* 让图标在容器内部水平居中。 */
+  justify-content: center;
+
+  /* 图标颜色使用蓝色，与登录注册页主色保持一致。 */
+  color: #2563eb;
+
+  /* 当前刷新功能尚未接入，因此使用普通鼠标指针。 */
+  cursor: default;
+}
+
+/* 屏幕宽度小于或等于 480px 时应用手机端样式。 */
+@media (max-width: 480px) {
+  .codeBox {
+    /* 手机端把固定数字框宽度缩小到 80px。 */
+    width: 80px;
+
+    /* 手机端稍微减小数字字号。 */
+    font-size: 14px;
+  }
+
+  .row {
+    /* 手机端缩小元素间距，给验证码输入框留出更多宽度。 */
+    gap: 8px;
+  }
+}

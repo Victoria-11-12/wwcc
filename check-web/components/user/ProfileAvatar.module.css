@@ -1,0 +1,86 @@
+/* 头像和编辑按钮组成的外层容器。 */
+.container {
+  /* 使用 flex 布局让头像和按钮纵向排列。 */
+  display: flex;
+
+  /* 子元素按照从上到下的方向排列。 */
+  flex-direction: column;
+
+  /* 头像和编辑按钮在水平方向居中。 */
+  align-items: center;
+
+  /* 头像和编辑按钮之间保留 10px 间距。 */
+  gap: 10px;
+}
+
+/* 默认头像的圆形外观。 */
+.avatar {
+  /* 头像宽度设置为 108px。 */
+  width: 108px;
+
+  /* 头像高度设置为 108px，与宽度形成完整圆形。 */
+  height: 108px;
+
+  /* 使用 50% 圆角把正方形变成圆形。 */
+  border-radius: 50%;
+
+  /* 背景使用浅蓝色，与设计稿保持接近。 */
+  background: #eaf2ff;
+
+  /* 图标使用蓝灰色。 */
+  color: #7185a6;
+
+  /* 使用 flex 布局把图标放到头像中心。 */
+  display: flex;
+
+  /* 图标在头像内部垂直居中。 */
+  align-items: center;
+
+  /* 图标在头像内部水平居中。 */
+  justify-content: center;
+}
+
+/* “编辑头像”视觉按钮。 */
+.editButton {
+  /* 使用 inline-flex 让按钮保持内容宽度。 */
+  display: inline-flex;
+
+  /* 按钮内部文字垂直居中。 */
+  align-items: center;
+
+  /* 按钮内部文字水平居中。 */
+  justify-content: center;
+
+  /* 按钮高度设置为 32px。 */
+  height: 32px;
+
+  /* 左右保留 16px 内边距。 */
+  padding: 0 16px;
+
+  /* 使用浅灰色细边框。 */
+  border: 1px solid #d1d5db;
+
+  /* 使用较大的圆角形成胶囊形按钮。 */
+  border-radius: 999px;
+
+  /* 背景保持透明。 */
+  background: transparent;
+
+  /* 文字使用灰色。 */
+  color: #6b7280;
+
+  /* 字号设置为 13px。 */
+  font-size: 13px;
+
+  /* 使用中等字重保证文字清晰。 */
+  font-weight: 500;
+
+  /*
+   * 当前功能尚未接入，因此使用默认鼠标指针，
+   * 避免用户误以为按钮可以点击。
+   */
+  cursor: default;
+
+  /* 禁止用户选中按钮文字，保持按钮视觉特征。 */
+  user-select: none;
+}

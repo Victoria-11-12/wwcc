@@ -1,0 +1,86 @@
+/* 首页核心内容容器。 */
+.hero {
+  /*
+   * 容器宽度最多为 1440px，小屏幕时自动缩小到视口宽度。
+   * 这样大屏不会无限拉伸，小屏也不会出现横向溢出。
+   */
+  width: min(100%, 1440px);
+
+  /* 至少铺满整个视口高度，保证背景和内容形成完整首屏。 */
+  min-height: 100vh;
+
+  /* 左右自动外边距让容器在页面中水平居中。 */
+  margin: 0 auto;
+
+  /*
+   * 顶部内边距控制标题距离页面顶部的位置：
+   * 最小 80px，理想值为视口高度的 15.4%，最大 125px。
+   */
+  padding-top: clamp(80px, 15.4vh, 125px);
+
+  /* 左右保留 24px 安全距离，避免窄屏内容贴边。 */
+  padding-right: 24px;
+  padding-left: 24px;
+
+  /* 底部保留少量空间，避免按钮过于贴近视口下边缘。 */
+  padding-bottom: 8vh;
+
+  /* 使用纵向 flex 布局，让标题区和按钮区按上下顺序排列。 */
+  display: flex;
+
+  /* 子元素沿垂直方向依次排列。 */
+  flex-direction: column;
+
+  /* 子元素在水平方向居中。 */
+  align-items: center;
+}
+
+/* 标题外层区域。 */
+.titleArea {
+  /* 占据完整可用宽度，避免标题被内容宽度限制。 */
+  width: 100%;
+
+  /* 使用 flex 布局处理标题的水平居中。 */
+  display: flex;
+
+  /* 让标题在可用宽度内水平居中。 */
+  justify-content: center;
+}
+
+/* 底部按钮外层区域。 */
+.actionsArea {
+  /*
+   * 控制标题区和按钮区之间的垂直距离：
+   * 最小 100px，理想值为视口高度的 22%，最大 180px。
+   */
+  margin-top: clamp(100px, 22vh, 180px);
+
+  /* 占据完整可用宽度，方便内部按钮组居中。 */
+  width: 100%;
+
+  /* 使用 flex 布局排列内部按钮组。 */
+  display: flex;
+
+  /* 让按钮组在页面中水平居中。 */
+  justify-content: center;
+}
+
+/* 小屏幕下缩小上下间距，避免内容超出视口高度。 */
+@media (max-width: 640px) {
+  .hero {
+    /* 手机端减少标题上方留白。 */
+    padding-top: 64px;
+
+    /* 手机端减少左右留白，给标题和按钮留下足够宽度。 */
+    padding-right: 16px;
+    padding-left: 16px;
+
+    /* 手机端减少底部留白。 */
+    padding-bottom: 48px;
+  }
+
+  .actionsArea {
+    /* 缩小标题和按钮之间的间距，避免必须滚动才能看到按钮。 */
+    margin-top: 72px;
+  }
+}

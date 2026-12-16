@@ -1,0 +1,108 @@
+/* 登录注册表单所在的白色卡片。 */
+.panel {
+  /* 卡片宽度占满父容器，但最大不超过 560px。 */
+  width: min(100%, 560px);
+
+  /* 内边距为 40px，让表单与卡片边缘保持舒适距离。 */
+  padding: 40px;
+
+  /* 使用白色背景，形成清晰的认证卡片。 */
+  background: #fff;
+
+  /* 使用 16px 圆角，使卡片外观更柔和。 */
+  border-radius: 16px;
+
+  /* 使用浅蓝色细边框，与设计稿保持一致。 */
+  border: 1px solid rgba(37, 99, 235, 0.16);
+
+  /* 使用较柔和的阴影让卡片从背景中分离。 */
+  box-shadow: 0 18px 50px rgba(37, 99, 235, 0.12);
+}
+
+/* 登录和注册标签组成的双列切换栏。 */
+.tabs {
+  /* 使用 grid 让两个标签平均占据一半宽度。 */
+  display: grid;
+
+  /* 创建两个等宽列。 */
+  grid-template-columns: 1fr 1fr;
+
+  /* 两个标签之间保留 6px 间距。 */
+  gap: 6px;
+
+  /* 标签栏自身增加 4px 内边距。 */
+  padding: 4px;
+
+  /* 标签栏背景使用浅灰色。 */
+  background: #f3f4f6;
+
+  /* 标签栏使用 10px 圆角。 */
+  border-radius: 10px;
+}
+
+/* 登录和注册标签共用的按钮样式。 */
+.tab {
+  /* 标签高度设置为 42px，保证清晰的点击区域。 */
+  height: 42px;
+
+  /* 移除浏览器默认按钮边框。 */
+  border: none;
+
+  /* 默认背景保持透明，让标签栏背景透出。 */
+  background: transparent;
+
+  /* 未选中文字使用灰色。 */
+  color: #6b7280;
+
+  /* 标签字号设置为 15px。 */
+  font-size: 15px;
+
+  /* 使用 600 字重让标签文字清晰。 */
+  font-weight: 600;
+
+  /* 鼠标移入时显示手型指针。 */
+  cursor: pointer;
+
+  /* 使用 8px 圆角，与内部选中状态搭配。 */
+  border-radius: 8px;
+
+  /* 背景色和文字色变化使用 0.2 秒平滑过渡。 */
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* 当前选中的登录或注册标签。 */
+.activeTab {
+  /* 选中标签使用蓝色背景。 */
+  background: #2563eb;
+
+  /* 选中标签文字使用白色。 */
+  color: #fff;
+}
+
+/* 标签获得键盘焦点时显示明确轮廓。 */
+.tab:focus-visible {
+  /* 使用 2px 蓝色轮廓标识当前焦点。 */
+  outline: 2px solid #1d4ed8;
+
+  /* 轮廓与按钮边缘之间保留 2px 间距。 */
+  outline-offset: 2px;
+}
+
+/* 标签下方的表单内容区域。 */
+.content {
+  /* 在标签栏和表单之间保留 28px 垂直间距。 */
+  margin-top: 28px;
+}
+
+/* 屏幕宽度不超过 640px 时调整卡片尺寸。 */
+@media (max-width: 640px) {
+  .panel {
+    /* 手机端减少卡片内边距，避免表单区域过窄。 */
+    padding: 24px;
+
+    /* 手机端使用稍小的圆角。 */
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,69 @@
+/* 登录注册页面的最外层容器。 */
+.page {
+  /* 页面至少占满整个浏览器视口高度。 */
+  min-height: 100vh;
+
+  /* 使用 flex 布局让页头和内容区域纵向排列。 */
+  display: flex;
+
+  /* 子元素按照从上到下的方向排列。 */
+  flex-direction: column;
+
+  /* 页面背景使用白色，作为顶部导航栏的底色。 */
+  background: #fff;
+}
+
+/* 顶部导航栏下方的内容区域。 */
+.content {
+  /* 占用页头之外剩余的全部高度。 */
+  flex: 1;
+
+  /* 使用 flex 布局放置认证卡片。 */
+  display: flex;
+
+  /* 让认证卡片在水平方向居中。 */
+  justify-content: center;
+
+  /* 从内容区域顶部开始排列，而不是垂直居中。 */
+  align-items: flex-start;
+
+  /* 顶部留出 22px 间距，对应设计稿中卡片的上方位置。 */
+  padding-top: 22px;
+
+  /* 左右保留 24px 安全距离，避免卡片贴边。 */
+  padding-right: 24px;
+  padding-left: 24px;
+
+  /* 底部保留 30px 间距，避免卡片与视口底部过近。 */
+  padding-bottom: 30px;
+
+  /*
+   * 使用登录注册设计稿提供的背景图。
+   * 路径从 public 根目录开始，因此不需要写 public 字样。
+   */
+  background-image: url("/auth/background.webp");
+
+  /* 背景图按比例放大，直到完整覆盖内容区域。 */
+  background-size: cover;
+
+  /* 背景图以中心点为对齐位置。 */
+  background-position: center;
+
+  /* 禁止背景图重复平铺。 */
+  background-repeat: no-repeat;
+}
+
+/* 屏幕宽度不超过 640px 时调整页面内边距。 */
+@media (max-width: 640px) {
+  .content {
+    /* 手机端减少顶部留白，避免表单卡片被推到过下方。 */
+    padding-top: 16px;
+
+    /* 手机端减少左右内边距，给卡片留出更多可用宽度。 */
+    padding-right: 16px;
+    padding-left: 16px;
+
+    /* 手机端减少底部留白。 */
+    padding-bottom: 20px;
+  }
+}

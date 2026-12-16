@@ -1,0 +1,69 @@
+/* 个人信息页面最外层容器。 */
+.page {
+  /* 页面高度至少占满整个浏览器视口。 */
+  min-height: 100vh;
+
+  /* 使用 flex 布局让页头和内容区域纵向排列。 */
+  display: flex;
+
+  /* 子元素按照从上到下的方向排列。 */
+  flex-direction: column;
+
+  /* 页头区域使用白色背景。 */
+  background: #fff;
+}
+
+/* 顶部导航栏下方的内容区域。 */
+.content {
+  /* 占据页头之外剩余的全部高度。 */
+  flex: 1;
+
+  /* 使用 flex 布局放置个人信息卡片。 */
+  display: flex;
+
+  /* 让个人信息卡片在水平方向居中。 */
+  justify-content: center;
+
+  /* 卡片从内容区域顶部开始排列。 */
+  align-items: flex-start;
+
+  /* 内容区域顶部保留 42px 间距，对应设计稿中的卡片位置。 */
+  padding-top: 42px;
+
+  /* 左右各保留 24px 间距，避免卡片贴住视口边缘。 */
+  padding-right: 24px;
+  padding-left: 24px;
+
+  /* 底部保留 30px 间距，避免卡片紧贴视口底部。 */
+  padding-bottom: 30px;
+
+  /*
+   * 使用个人信息设计稿提供的背景图。
+   * public 目录内的文件通过根路径 /user/... 访问。
+   */
+  background-image: url("/user/background.webp");
+
+  /* 背景图按比例放大，直到完整覆盖内容区域。 */
+  background-size: cover;
+
+  /* 背景图以中心点为对齐位置。 */
+  background-position: center;
+
+  /* 禁止背景图片重复平铺。 */
+  background-repeat: no-repeat;
+}
+
+/* 屏幕宽度不超过 640px 时调整内容区域间距。 */
+@media (max-width: 640px) {
+  .content {
+    /* 手机端减少顶部留白，让个人信息卡片更靠上。 */
+    padding-top: 18px;
+
+    /* 手机端减少左右间距，给卡片留出更多可用宽度。 */
+    padding-right: 14px;
+    padding-left: 14px;
+
+    /* 手机端减少底部留白。 */
+    padding-bottom: 18px;
+  }
+}

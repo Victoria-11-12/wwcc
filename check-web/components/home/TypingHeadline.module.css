@@ -1,0 +1,26 @@
+/* 首页标题的整体排版。 */
+.headline {
+  /* 标题文字使用黑色。 */
+  color: #000;
+
+  /* 优先使用较粗的中文字体。 */
+  font-family: "Arial Black", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+  /* 标题字号随视口变化，最小 56px，最大 108px。 */
+  font-size: clamp(56px, 7.5vw, 108px);
+
+  /* 使用 900 字重。 */
+  font-weight: 900;
+
+  /* 行高设置为字号的 1.15 倍。 */
+  line-height: 1.15;
+
+  /* 轻微收紧字间距。 */
+  letter-spacing: -0.04em;
+
+  /* 标题文字水平居中。 */
+  text-align: center;
+
+  /* 保留字符串中的换行符，让标题固定显示为两行。 */
+  white-space: pre-line;
+}
